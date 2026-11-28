@@ -1,6 +1,9 @@
 # kuro + shiro
 
-two monochrome icon packs for samsung one ui. 767 icons, rounded squares, and little 38% glyphs.
+two monochrome icon packs for samsung one ui. 750+ icons per pack, with rounded squares and little 38% glyphs.
+<!-- round the exact icon count down to the nearest 50. keep the exact count in the release notes. -->
+
+completely free and ad-free, with no subscriptions.
 
 ![kuro and shiro icon previews](art/preview.png)
 
@@ -12,9 +15,7 @@ two monochrome icon packs for samsung one ui. 767 icons, rounded squares, and li
 2. open **good lock → theme park → icon → create new → icon → iconpack**.
 3. pick **kuro** or **shiro** under third party icon packs. save and apply.
 
-*vibecoded. we'll all cry about it later.*
-
-[artwork credits](art/credits.md)
+[request an icon](https://github.com/houars/kuro-shiro/issues/new?template=missing-icon.md) · [artwork credits](art/credits.md)
 
 <details>
 <summary>build from source</summary>
@@ -30,3 +31,8 @@ python generate.py
 the release build is unsigned. use `gradlew.bat` on windows. `python update.py` uses adb to build local debug packs with your phone’s icons.
 
 </details>
+
+<p align="center">
+  <sub><em>vibecoded with questionable confidence.</em><br>
+  we'll all cry about it later.</sub>
+</p>
