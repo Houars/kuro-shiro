@@ -4,6 +4,7 @@
   if (!ctx) return;
 
   const control = document.querySelector("#art-motion");
+  const studyControl = document.querySelector("#construction-view");
   const artwork = canvas.closest("figure");
   const artName = artwork.querySelector("[data-art-name]");
   const artSwitch = artwork.querySelector(".art-switch");
@@ -13,12 +14,15 @@
   const dustCanvas = document.querySelector("#hero-dust");
   const dust = dustCanvas ? makeDust(dustCanvas) : null;
   let study = "eye";
+  let showConstruction = false;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const alphabet = ".:-=+*#%@";
+  const palettes = [
+    { alphabet: ".:-=+*#%@", tones: [.18, .28, .38, .48, .58, .68, .78, .88, .98] },
+    { alphabet: ".,:;|/x#@", tones: [.11, .18, .24, .32, .40, .49, .60, .76, .94] }
+  ];
   const sprites = document.createElement("canvas");
   const spriteContext = sprites.getContext("2d");
   if (!spriteContext) return;
-  const tones = Array.from({ length: 9 }, (_, index) => "rgba(255,255,255," + (0.18 + index * .10) + ")");
   const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const step = 2 * Math.PI / 320;
 
@@ -55,6 +59,8 @@
 
   let width, height, cell, rowHeight, columns, rows, depth, intensity;
   let spriteWidth, spriteHeight;
+  let eyePanel, eyeMask;
+  let paintedPalette = palettes[0];
   let pointer;
   let artCenterX, artCenterY;
   let pitch = 0;
@@ -67,20 +73,25 @@
   let dustVisible = Boolean(dust);
   let paused = false;
 
-  function traceEye() {
+  function eyeGeometry() {
     const phase = elapsed % 8400;
     const open = Math.max(.08, Math.min(1, Math.abs(phase - 7860) / 145));
     const slant = -.32;
-    const cos = Math.cos(slant), sin = Math.sin(slant);
     const scale = Math.min(width / 2.22, height / 1.66);
     const irisX = -.11 + yaw * .84 + .021 * Math.sin(elapsed * .0011);
     const irisY = -.045 + pitch * .61 + .012 * Math.sin(elapsed * .00073);
     const pupil = .123 + .009 * Math.sin(elapsed * .0016);
+    return { open, slant, scale, irisX, irisY, pupil, centerX: width * .53, centerY: height * .49 };
+  }
+
+  function traceEye({ open, slant, scale, irisX, irisY, pupil, centerX, centerY }) {
+    const cos = Math.cos(slant), sin = Math.sin(slant);
 
     for (let row = 0; row < rows; row++) {
-      const v = ((row + .5) * rowHeight - height * .49) / scale;
+      const v = ((row + .5) * rowHeight - centerY) / scale;
       for (let column = 0; column < columns; column++) {
-        const u = ((column + .5) * cell - width / 2) / scale;
+        if (!eyeMask[row * columns + column]) continue;
+        const u = ((column + .5) * cell - centerX) / scale;
         const x = u * cos + v * sin;
         const y = v * cos - u * sin;
         if (x < -1.10 || x > 1.16 || Math.abs(y) > .83) continue;
@@ -214,18 +225,56 @@
     }
   }
 
+  function drawEyePanel({ open, slant, scale, irisX, irisY, pupil, centerX, centerY }) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255,255,255,.24)";
+    ctx.stroke(eyePanel);
+
+    if (showConstruction) {
+      ctx.clip(eyePanel);
+      ctx.translate(centerX, centerY);
+      ctx.rotate(slant);
+      ctx.scale(scale, scale);
+      ctx.lineWidth = 1 / scale;
+      ctx.strokeStyle = "rgba(255,255,255,.40)";
+      ctx.setLineDash([4 / scale, 4 / scale]);
+      ctx.beginPath();
+      ctx.moveTo(-1.13, 0);
+      ctx.lineTo(1.17, 0);
+      ctx.moveTo(irisX, -.65);
+      ctx.lineTo(irisX, .61);
+      ctx.moveTo(-1, 0);
+      ctx.quadraticCurveTo(-.06, -.66 * open, 1, 0);
+      ctx.quadraticCurveTo(-.06, .48 * open, -1, 0);
+      ctx.moveTo(irisX + .385, irisY);
+      ctx.arc(irisX, irisY, .385, 0, 2 * Math.PI);
+      ctx.moveTo(irisX + pupil, irisY);
+      ctx.arc(irisX, irisY, pupil, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function draw() {
     if (!columns || !rows) return;
     intensity.fill(0);
-    if (study === "eye") traceEye();
-    else foldRibbon();
-
     ctx.clearRect(0, 0, width, height);
+    if (study === "eye") {
+      const eye = eyeGeometry();
+      traceEye(eye);
+      drawEyePanel(eye);
+    } else {
+      foldRibbon();
+    }
+
+    const paletteIndex = Number(document.body.dataset.pack === "shiro");
+    paintedPalette = palettes[paletteIndex];
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         const level = intensity[row * columns + column];
         if (!level) continue;
-        ctx.drawImage(sprites, (level - 1) * spriteWidth, 0, spriteWidth, spriteHeight,
+        ctx.drawImage(sprites, (level - 1) * spriteWidth, paletteIndex * spriteHeight, spriteWidth, spriteHeight,
           column * cell, row * rowHeight, cell, rowHeight);
       }
     }
@@ -240,7 +289,7 @@
       let line = "";
       for (let column = 0; column < columns; column++) {
         const level = intensity[row * columns + column];
-        line += level ? alphabet[level - 1] : " ";
+        line += level ? paintedPalette.alphabet[level - 1] : " ";
         if (!level) continue;
         top = Math.min(top, row);
         bottom = row;
@@ -255,6 +304,27 @@
   function makeCentipede(track) {
     const context = track.getContext("2d");
     if (!context) return null;
+
+    const element = track.parentElement.querySelector(".title-suffix");
+    const stencil = element.textContent.split("\n");
+    const glyphs = document.createDocumentFragment();
+    const tiles = stencil.map((row, index) => {
+      if (index) glyphs.append("\n");
+      return [...row].map(character => {
+        if (character === " ") {
+          glyphs.append(character);
+          return null;
+        }
+        const node = document.createElement("span");
+        node.textContent = character;
+        glyphs.append(node);
+        return { node, character };
+      });
+    });
+    element.replaceChildren(glyphs);
+    const denserGlyphs = { ".": "+", ":": "#", "-": "#", "=": "%", "+": "%", "*": "%", "#": "@", "%": "@" };
+    const pressed = new Map();
+    let lastTouches = new Set(), touches = new Set();
 
     const quarter = Math.PI / 2;
     // The sketch gives the tail its long sweep up from the downloads, around
@@ -277,8 +347,10 @@
     const joints = [[], []];
     const segmentCount = 61;
     const monospaced = 'px "JetBrains Mono", monospace';
-    const bodyInk = [".;=#%@#=:.", ".:=#@%#+;."];
-    let width, height, behindLetter;
+    const inkArmor = [".;=#%@#=:.", ".:=#@%#+;."];
+    const graphiteArmor = [".,:/x@x;:.", ".:;/@#x|,."];
+    let width, height, behindLetter, guide;
+    let letterLeft, letterTop, advance, letterRowHeight;
 
     function spline(a, b, c, d, t) {
       return b + .5 * t * ((c - a) + t * ((2 * a - 5 * b + 4 * c - d) + t * (3 * b - a - 3 * c + d)));
@@ -340,12 +412,21 @@
         joints[1 - layer].push([x, y, to.x, to.y, size, ink]);
       }
 
+      guide = new Path2D();
+      guide.moveTo(spine[0].x, spine[0].y);
+      for (const { x, y } of spine.slice(1)) guide.lineTo(x, y);
+      for (let index = 0; index < spine.length; index += 6) {
+        const { x, y, angle, size } = spine[index];
+        const dx = Math.sin(angle) * size * 1.36;
+        const dy = Math.cos(angle) * size * 1.36;
+        guide.moveTo(x - dx, y + dy);
+        guide.lineTo(x + dx, y - dy);
+      }
       spine.sort((a, b) => a.depth - b.depth);
     }
 
     function resize() {
       const bounds = track.getBoundingClientRect();
-      const element = track.parentElement.querySelector(".title-suffix");
       const letter = element.getBoundingClientRect();
       const { fontSize, lineHeight } = getComputedStyle(element);
       width = bounds.width;
@@ -361,20 +442,46 @@
       // A stroke on the back of the loop disappears behind the occupied
       // character cells. Blank space, including the counter, stays open.
       const stage = element.parentElement.getBoundingClientRect();
-      const left = stage.left - bounds.left;
-      const top = stage.top - bounds.top;
-      const advance = letter.width / Math.max(...element.textContent.split("\n").map(row => row.length));
-      const rowHeight = parseFloat(lineHeight) || parseFloat(fontSize) * 1.12;
+      letterLeft = stage.left - bounds.left;
+      letterTop = stage.top - bounds.top;
+      advance = letter.width / Math.max(...stencil.map(row => row.length));
+      letterRowHeight = parseFloat(lineHeight) || parseFloat(fontSize) * 1.12;
       behindLetter = new Path2D();
       behindLetter.rect(-1, -1, width + 2, height + 2);
-      element.textContent.split("\n").forEach((row, index) => {
+      stencil.forEach((row, index) => {
         for (const run of row.matchAll(/\S+/g)) {
-          behindLetter.rect(left + run.index * advance, top + index * rowHeight,
-            run[0].length * advance, rowHeight);
+          behindLetter.rect(letterLeft + run.index * advance, letterTop + index * letterRowHeight,
+            run[0].length * advance, letterRowHeight);
         }
       });
 
-      buildSpine(letter, left, top);
+      buildSpine(letter, letterLeft, letterTop);
+    }
+
+    function recordTouch(x, y, time) {
+      const row = Math.floor((y - letterTop) / letterRowHeight);
+      const column = Math.floor((x - letterLeft) / advance);
+      const tile = tiles[row]?.[column];
+      if (!tile || touches.has(tile)) return;
+      touches.add(tile);
+      if (lastTouches.has(tile) || pressed.size >= 8) return;
+      tile.node.textContent = denserGlyphs[tile.character] || tile.character;
+      tile.node.classList.add("ink-pressed");
+      pressed.set(tile, time + 275);
+    }
+
+    function releaseInk(time) {
+      for (const [tile, until] of pressed) {
+        if (time < until) continue;
+        tile.node.textContent = tile.character;
+        tile.node.classList.remove("ink-pressed");
+        pressed.delete(tile);
+      }
+    }
+
+    function clearInk() {
+      releaseInk(Infinity);
+      lastTouches.clear();
     }
 
     function mark(character, x, y, size, light) {
@@ -397,13 +504,14 @@
       context.restore();
     }
 
-    function drawSegment({ x, y, angle, depth, size, index }, time) {
+    function drawSegment({ x, y, angle, depth, size, index }, time, graphite, moving) {
       context.save();
       context.translate(x, y);
       context.rotate(angle);
       const head = index === segmentCount;
       const progress = index / segmentCount;
-      const light = (.76 + depth * .24) * Math.min(1, .53 + progress * 2.3);
+      const armorLight = (.76 + depth * .24) * Math.min(1, .53 + progress * 2.3);
+      const light = armorLight * (graphite ? .71 : 1);
       const wave = Math.sin(time * .0066 - index * .57);
       const twitch = Math.sin(time * .012 + index * 1.4) * .042 + wave * .075;
       const reach = .67 + .23 * Math.sin(progress * Math.PI) + .14 * progress + (index === 0 ? .16 : 0);
@@ -431,36 +539,58 @@
         limb(size * .02, root, -size * .18, knee, size * .30, light * .73);
         mark("+", -size * .18, knee, size * .23, light * .72);
         limb(-size * .18, knee, back, foot, size * .25, light * .67);
-        limb(back, foot, back - size * .21, tip, size * .22, light * .58, true);
+        const toe = back - size * .21;
+        limb(back, foot, toe, tip, size * .22, light * .58, true);
+        if (moving && depth >= 0) {
+          const cos = Math.cos(angle), sin = Math.sin(angle);
+          recordTouch(x + toe * cos - tip * sin, y + toe * sin + tip * cos, time);
+        }
       }
 
       context.rotate(quarter);
+      const armor = graphite ? graphiteArmor : inkArmor;
       mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .19, size * .31, light * .83);
-      mark(head ? ":[%@#]:" : bodyInk[index % bodyInk.length], 0, 0,
-        size * (head ? .40 : .33), light);
+      mark(head ? ":[%@#]:" : armor[index % armor.length], 0, 0,
+        size * (head ? .40 : .33), armorLight);
       mark(head ? ":;%@%;:" : ".;=**=:.", 0, size * .19, size * .30, light * .74);
       if (!head) mark(".:--:.", 0, size * .31, size * .25, light * .55);
       context.restore();
     }
 
-    function drawLayer(back, time) {
+    function drawLayer(back, time, graphite, moving) {
       // Join neighboring plates at their actual positions, including across turns.
       for (const joint of joints[Number(back)]) limb(...joint);
       for (const segment of spine) {
-        if ((segment.depth < 0) === back) drawSegment(segment, time);
+        if ((segment.depth < 0) === back) drawSegment(segment, time, graphite, moving);
       }
     }
 
     function draw(time) {
       context.clearRect(0, 0, width, height);
+      if (showConstruction && guide) {
+        context.save();
+        context.lineWidth = 1;
+        context.strokeStyle = "rgba(255,255,255,.39)";
+        context.setLineDash([3, 4]);
+        context.stroke(guide);
+        context.restore();
+      }
+
+      const graphite = document.body.dataset.pack === "shiro";
+      const moving = !paused && !motion.matches;
+      if (moving) releaseInk(time);
       context.save();
       if (behindLetter) context.clip(behindLetter, "evenodd");
-      drawLayer(true, time);
+      drawLayer(true, time, graphite, moving);
       context.restore();
-      drawLayer(false, time);
+      drawLayer(false, time, graphite, moving);
+      if (moving) {
+        [lastTouches, touches] = [touches, lastTouches];
+        touches.clear();
+      }
     }
 
-    return { resize, draw };
+    return { resize, draw, clearInk };
   }
 
   function makeDust(field) {
@@ -523,8 +653,31 @@
     lastFrame = 0;
     const stopped = motion.matches || paused || (!artVisible && !crawlerVisible && !dustVisible) || document.hidden;
     if (!stopped) frame = requestAnimationFrame(tick);
+    if (motion.matches) centipede?.clearInk();
     control.hidden = motion.matches;
     control.textContent = paused ? "play art" : "pause art";
+  }
+
+  function fitEyePanel() {
+    const left = .02, right = .988;
+    const top = x => .31 - x * .17;
+    const bottom = x => .83 - x * .13;
+    eyePanel = new Path2D();
+    eyePanel.moveTo(left * width, top(left) * height);
+    eyePanel.lineTo(right * width, top(right) * height);
+    eyePanel.lineTo(right * width, bottom(right) * height);
+    eyePanel.lineTo(left * width, bottom(left) * height);
+    eyePanel.closePath();
+
+    eyeMask = new Uint8Array(columns * rows);
+    for (let column = 0; column < columns; column++) {
+      const x = (column + .5) * cell / width;
+      if (x < left || x > right) continue;
+      for (let row = 0; row < rows; row++) {
+        const y = (row + .5) * rowHeight / height;
+        if (y > top(x) && y < bottom(x)) eyeMask[row * columns + column] = 1;
+      }
+    }
   }
 
   function resize() {
@@ -539,22 +692,25 @@
     rows = Math.floor(height / rowHeight);
     depth = new Float32Array(columns * rows);
     intensity = new Uint8Array(columns * rows);
+    fitEyePanel();
     const pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    // Rasterize the nine characters once per size instead of typesetting every frame.
+    // Rasterize both sets of characters once per size.
     spriteWidth = Math.ceil(cell * pixelRatio);
     spriteHeight = Math.ceil(rowHeight * pixelRatio);
-    sprites.width = spriteWidth * alphabet.length;
-    sprites.height = spriteHeight;
+    sprites.width = spriteWidth * palettes[0].alphabet.length;
+    sprites.height = spriteHeight * palettes.length;
     spriteContext.font = cell * 1.57 * pixelRatio + 'px "JetBrains Mono", monospace';
     spriteContext.textBaseline = "middle";
     spriteContext.textAlign = "center";
-    for (let index = 0; index < alphabet.length; index++) {
-      spriteContext.fillStyle = tones[index];
-      spriteContext.fillText(alphabet[index], (index + .5) * spriteWidth, spriteHeight / 2);
-    }
+    palettes.forEach(({ alphabet, tones }, row) => {
+      for (let index = 0; index < alphabet.length; index++) {
+        spriteContext.fillStyle = `rgba(255,255,255,${tones[index]})`;
+        spriteContext.fillText(alphabet[index], (index + .5) * spriteWidth, (row + .5) * spriteHeight);
+      }
+    });
     draw();
   }
 
@@ -586,6 +742,25 @@
     paused = !paused;
     playback();
   });
+
+  function redrawArt() {
+    draw();
+    centipede?.draw(elapsed);
+  }
+
+  studyControl.hidden = false;
+  studyControl.addEventListener("click", () => {
+    showConstruction = !showConstruction;
+    studyControl.setAttribute("aria-pressed", String(showConstruction));
+    if (study === "eye") draw();
+    centipede?.draw(elapsed);
+  });
+
+  new MutationObserver(redrawArt).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["data-pack"]
+  });
+
   function gazeTarget() {
     if (!pointer) return [0, 0];
 
