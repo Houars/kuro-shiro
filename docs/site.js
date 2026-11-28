@@ -15,13 +15,29 @@ for (const button of packButtons) {
 
 const specimens = [...document.querySelectorAll(".specimen")];
 const specimenName = document.querySelector("#specimen-name");
+const featured = document.querySelector(".featured");
+const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let featuredReveal;
 
 for (const specimen of specimens) {
   specimen.addEventListener("click", () => {
+    if (specimen.getAttribute("aria-pressed") === "true") {
+      return;
+    }
+
     for (const option of specimens) {
       option.setAttribute("aria-pressed", String(option === specimen));
     }
+    featured.style.setProperty("--glyph", specimen.style.getPropertyValue("--glyph"));
     specimenName.textContent = specimen.getAttribute("aria-label");
+
+    featuredReveal?.cancel();
+    if (!motion.matches && featured.animate) {
+      featuredReveal = featured.animate([
+        { clipPath: "inset(10% 0 10% 0)", opacity: 0.75, transform: "translateY(5px) scale(.985)" },
+        { clipPath: "inset(0)", opacity: 1, transform: "none" }
+      ], { duration: 320, easing: "cubic-bezier(.2,.65,.3,1)" });
+    }
   });
 }
 

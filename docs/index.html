@@ -15,7 +15,7 @@
   <script src="site.js" defer></script>
   <title>kuro + shiro</title>
 </head>
-<body data-pack="shiro">
+<body data-pack="kuro">
   <a class="skip" href="#main">skip to content</a>
   <header class="masthead frame">
     <a class="wordmark" href="./">kuro <span>+</span> shiro</a>
@@ -44,8 +44,17 @@
 
       <figure class="showcase" aria-label="interactive icon preview">
         <div class="plate">
-          <div class="plate-head technical"><span>selected icons</span><span data-pack-name>shiro</span></div>
-          <div class="plate-icons">
+          <div class="plate-head technical">
+            <span>icon preview</span><span data-pack-name>kuro</span>
+          </div>
+          <div class="viewfinder">
+            <div class="dial" aria-hidden="true"><span></span></div>
+            <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')">
+              <span class="glyph"></span>
+            </div>
+          </div>
+          <span class="plate-name technical" id="specimen-name" aria-live="polite">reddit</span>
+          <div class="plate-icons" role="group" aria-label="featured icons">
             <button class="tile specimen" type="button" aria-label="reddit" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="gmail" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="spotify" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
@@ -53,13 +62,12 @@
             <button class="tile specimen" type="button" aria-label="chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
           </div>
-          <span class="plate-name technical" id="specimen-name" aria-live="polite">reddit</span>
         </div>
         <figcaption class="plate-caption">
           <a href="#gallery">explore all icons <span aria-hidden="true">↓</span></a>
           <div class="pack-switch" role="group" aria-label="preview pack">
-            <button data-select-pack="kuro" aria-pressed="false" type="button">kuro</button>
-            <button data-select-pack="shiro" aria-pressed="true" type="button">shiro</button>
+            <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+            <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
           </div>
         </figcaption>
       </figure>
@@ -74,11 +82,11 @@
         <label class="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
           <span class="sr-only">search icons by app or package name</span>
-          <input id="icon-search" type="search" placeholder="search by app or package" autocomplete="off" spellcheck="false" disabled>
+          <input id="icon-search" type="search" placeholder="app or package" autocomplete="off" spellcheck="false" disabled>
         </label>
         <div class="pack-switch" role="group" aria-label="gallery pack">
-          <button data-select-pack="kuro" aria-pressed="false" type="button">kuro</button>
-          <button data-select-pack="shiro" aria-pressed="true" type="button">shiro</button>
+          <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+          <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
         </div>
       </div>
       <p id="gallery-message" class="technical gallery-message" role="status"></p>
