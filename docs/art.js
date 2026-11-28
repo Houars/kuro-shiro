@@ -231,6 +231,27 @@
     }
   }
 
+  function copyEyeFrame() {
+    if (study !== "eye" || !intensity) return "";
+
+    let top = rows, bottom = -1, left = columns, right = -1;
+    const lines = [];
+    for (let row = 0; row < rows; row++) {
+      let line = "";
+      for (let column = 0; column < columns; column++) {
+        const level = intensity[row * columns + column];
+        line += level ? alphabet[level - 1] : " ";
+        if (!level) continue;
+        top = Math.min(top, row);
+        bottom = row;
+        left = Math.min(left, column);
+        right = Math.max(right, column);
+      }
+      lines.push(line);
+    }
+    return lines.slice(top, bottom + 1).map(line => line.slice(left, right + 1).trimEnd()).join("\n");
+  }
+
   function makeCentipede(track) {
     const context = track.getContext("2d");
     if (!context) return null;
@@ -537,11 +558,17 @@
     draw();
   }
 
+  const copyEye = document.querySelector("#copy-eye");
+  const eyeText = document.querySelector("#eye-text");
+  setUpCopy(copyEye, document.querySelector("#eye-copy-status"), copyEyeFrame);
+
   artSwitch.hidden = false;
   for (const button of artButtons) {
     button.addEventListener("click", () => {
       study = button.dataset.study;
       const eye = study === "eye";
+      copyEye.hidden = !eye;
+      if (!eye) eyeText.hidden = true;
       for (const option of artButtons) option.setAttribute("aria-pressed", String(option === button));
       artName.textContent = eye ? "afterimage / ascii study" : "fold / ascii study";
       artwork.setAttribute("aria-label", eye

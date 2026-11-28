@@ -11,9 +11,9 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=10">
-  <script src="art.js?v=10" defer></script>
-  <script src="site.js?v=8" defer></script>
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="site.js?v=11" defer></script>
+  <script src="art.js?v=11" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
@@ -82,8 +82,11 @@
               <button type="button" data-study="eye" aria-pressed="true">eye</button>
               <button type="button" data-study="fold" aria-pressed="false">fold</button>
             </div>
+            <button id="copy-eye" class="copy-control" type="button" aria-controls="eye-text" hidden>copy ascii <span class="copy-mark" aria-hidden="true">✓</span></button>
             <button id="art-motion" type="button" hidden>pause art</button>
           </div>
+          <textarea id="eye-text" class="clipboard-fallback" aria-label="ascii frame to copy" wrap="off" rows="8" spellcheck="false" readonly hidden></textarea>
+          <span class="sr-only" id="eye-copy-status" aria-live="polite"></span>
         </figcaption>
       </figure>
 
@@ -105,7 +108,7 @@
         <label class="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
           <span class="sr-only">search icons by app or package name</span>
-          <input id="icon-search" type="search" placeholder="app or package" autocomplete="off" spellcheck="false" disabled>
+          <input id="icon-search" type="search" placeholder="app or package" maxlength="120" autocomplete="off" spellcheck="false" disabled>
         </label>
         <div class="pack-switch" role="group" aria-label="gallery pack">
           <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
@@ -129,9 +132,30 @@
           <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
         </div>
       </figure>
-      <p id="gallery-message" class="technical gallery-message" role="status"></p>
+      <div class="gallery-meta">
+        <p id="gallery-message" class="technical gallery-message" role="status"></p>
+        <button id="copy-gallery" class="copy-control" type="button" aria-controls="gallery-link" hidden>copy search link <span class="copy-mark" aria-hidden="true">✓</span></button>
+      </div>
+      <input id="gallery-link" class="clipboard-fallback" type="text" aria-label="gallery link to copy" readonly hidden>
+      <span class="sr-only" id="gallery-copy-status" aria-live="polite"></span>
       <ul id="icon-grid" class="icon-grid" aria-label="app icons"></ul>
       <button id="more-icons" class="more" type="button" hidden>load more</button>
+      <details id="icon-request" class="icon-request" tabindex="-1" hidden>
+        <summary>request an icon <span aria-hidden="true"></span></summary>
+        <form id="icon-request-form" action="https://github.com/Houars/kuro-shiro/issues/new" method="get" target="_blank" rel="noopener">
+          <input type="hidden" name="template" value="missing-icon.md">
+          <input type="hidden" name="title">
+          <input type="hidden" name="body">
+          <label for="request-name">app name</label>
+          <input id="request-name" type="text" maxlength="120" required>
+          <label for="request-reference">store link or package name <span>(optional)</span></label>
+          <input id="request-reference" type="text" maxlength="300" spellcheck="false">
+          <div class="request-submit">
+            <button type="submit">open github request <span aria-hidden="true">↗</span></button>
+            <span class="technical">sign in to submit on github</span>
+          </div>
+        </form>
+      </details>
       <noscript><p>enable javascript to browse the full gallery.</p></noscript>
     </section>
 
@@ -146,7 +170,7 @@
           </ol>
         </details>
         <div class="project-links">
-          <a href="https://github.com/Houars/kuro-shiro/issues/new?template=missing-icon.md">request an icon</a>
+          <a id="request-link" href="https://github.com/Houars/kuro-shiro/issues/new?template=missing-icon.md">request an icon</a>
           <a href="credits.html">artwork credits</a>
           <a href="https://github.com/Houars/kuro-shiro">source on github</a>
         </div>

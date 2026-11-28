@@ -47,7 +47,7 @@ a { color: inherit; text-underline-offset: .27em; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-main:focus, :is(#top, #gallery, #install):focus { outline: none; }
+main:focus, :is(#top, #gallery, #install, #icon-request):focus { outline: none; }
 
 .sr-only {
   position: absolute;
@@ -209,12 +209,15 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 
 .artwork figcaption {
   min-height: 2.75rem;
+  flex-wrap: wrap;
+  row-gap: 0;
   font-size: .7rem;
   letter-spacing: .05em;
   color: var(--muted);
 }
 
 .art-controls, .art-switch { display: flex; align-items: center; gap: .65rem; }
+.art-controls { margin-inline-start: auto; }
 .art-switch button {
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -225,14 +228,36 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 .art-switch button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: .35em; }
 .art-switch button:hover { color: var(--ink); }
 
-#art-motion, .fish-trigger, #fish-swim {
+#art-motion, .fish-trigger, #fish-swim, .copy-control {
   min-height: 2.75rem;
   border: 0;
   background: transparent;
   padding: .45rem .2rem;
 }
 
-#art-motion:hover, .fish-trigger:hover, #fish-swim:hover { color: var(--ink); text-decoration: underline; }
+#art-motion:hover, .fish-trigger:hover, #fish-swim:hover, .copy-control:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.copy-control { color: var(--muted); white-space: nowrap; }
+.copy-mark { visibility: hidden; }
+.copy-control[data-copied] .copy-mark { visibility: visible; }
+
+.clipboard-fallback {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.clipboard-fallback::selection { background: var(--ink); color: var(--paper); }
+#eye-text { resize: vertical; }
+#gallery-link { margin-bottom: 1rem; }
 .hero-foot { grid-column: 1 / -1; min-height: 4.25rem; border-block: 1px solid var(--line); }
 .hero-foot a { gap: .65rem; font-size: .74rem; }
 
@@ -255,7 +280,7 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 .pack-switch button:hover { border-color: var(--line); }
 .pack-switch button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
-#gallery, #install { scroll-margin-top: 1rem; }
+#gallery, #install, #icon-request { scroll-margin-top: 1rem; }
 
 .gallery {
   padding-block: clamp(4rem, 10vw, 9rem) clamp(4rem, 8vw, 7rem);
@@ -360,7 +385,16 @@ h2, .credits h1 {
 }
 
 .search input::placeholder { color: var(--muted); opacity: 1; }
-.gallery-message { margin-block: 1rem 1.25rem; min-height: 1.25rem; }
+.gallery-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block: .3rem .55rem;
+}
+
+.gallery-message { min-height: 1.25rem; }
+.gallery-meta .copy-control { font-size: .74rem; }
 
 .icon-grid {
   display: grid;
@@ -391,6 +425,53 @@ h2, .credits h1 {
 }
 
 .more:hover { border-color: var(--ink); }
+
+.icon-request {
+  border-block: 1px solid var(--line);
+  margin-top: 2rem;
+}
+
+.icon-request summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.icon-request summary::-webkit-details-marker { display: none; }
+.icon-request summary span::before { content: "+"; }
+.icon-request[open] summary span::before { content: "−"; }
+
+.icon-request form {
+  display: grid;
+  gap: .5rem;
+  width: min(100%, 27rem);
+  padding: .4rem 0 1.25rem;
+}
+
+.icon-request label { font-size: .8rem; }
+.icon-request label span { color: var(--muted); }
+
+.icon-request input:not([type="hidden"]) {
+  min-height: 2.75rem;
+  margin-bottom: .45rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.request-submit { display: flex; align-items: center; gap: .5rem .9rem; flex-wrap: wrap; }
+.request-submit button {
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: .75rem;
+}
+.request-submit button:hover { border-color: var(--ink); }
 
 .afterword {
   display: grid;

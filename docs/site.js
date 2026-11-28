@@ -1,4 +1,34 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const urlParams = new URLSearchParams(location.search);
+
+function setUpCopy(button, status, readText) {
+  const fallback = document.getElementById(button.getAttribute("aria-controls"));
+  let reset;
+  button.hidden = false;
+
+  button.addEventListener("click", async () => {
+    const text = readText();
+    if (!text) return;
+    clearTimeout(reset);
+    status.textContent = "";
+
+    try {
+      await navigator.clipboard.writeText(text);
+      fallback.hidden = true;
+      status.textContent = "copied to clipboard";
+      button.dataset.copied = "";
+      reset = setTimeout(() => delete button.dataset.copied, 1800);
+    } catch {
+      delete button.dataset.copied;
+      if (button.hidden) return;
+      fallback.hidden = false;
+      fallback.value = text;
+      fallback.focus();
+      fallback.select();
+      status.textContent = "text selected for manual copying";
+    }
+  });
+}
 
 // Ease only deliberate section jumps. Wheel, touch, and keyboard scrolling stay native.
 function setUpSectionNavigation() {
@@ -18,14 +48,17 @@ function setUpSectionNavigation() {
   });
   motion.addEventListener("change", stop);
 
-  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"]')) {
+  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"], a[href="#icon-request"]')) {
     const hash = link.hash;
     const target = document.getElementById(hash.slice(1));
     if (!target) continue;
 
     link.addEventListener("click", event => {
-      if (motion.matches || event.defaultPrevented || event.button !== 0 ||
+      if (event.defaultPrevented || event.button !== 0 ||
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+      if (hash === "#icon-request") target.open = true;
+      if (motion.matches) return;
 
       event.preventDefault();
       stop();
@@ -53,11 +86,9 @@ function setUpSectionNavigation() {
   }
 }
 
-setUpSectionNavigation();
-
 const packButtons = [...document.querySelectorAll("[data-select-pack]")];
 const themeColor = document.querySelector('meta[name="theme-color"]');
-let targetPack = document.body.dataset.pack;
+let targetPack = urlParams.get("pack") === "shiro" ? "shiro" : "kuro";
 let themeTransition;
 
 function applyPack(pack) {
@@ -68,6 +99,8 @@ function applyPack(pack) {
     option.setAttribute("aria-pressed", String(option.dataset.selectPack === pack));
   }
 }
+
+applyPack(targetPack);
 
 for (const button of packButtons) {
   button.addEventListener("click", () => {
@@ -168,6 +201,54 @@ const grid = document.querySelector("#icon-grid");
 const more = document.querySelector("#more-icons");
 const pageSize = 36;
 
+search.value = (urlParams.get("q") || "").slice(0, search.maxLength);
+
+setUpCopy(document.querySelector("#copy-gallery"), document.querySelector("#gallery-copy-status"), () => {
+  const link = new URL(location.pathname, location.origin);
+  const query = search.value.trim();
+  if (query) link.searchParams.set("q", query);
+  link.searchParams.set("pack", targetPack);
+  link.hash = "gallery";
+  return link.href;
+});
+
+const requestPanel = document.querySelector("#icon-request");
+const requestForm = document.querySelector("#icon-request-form");
+const requestName = document.querySelector("#request-name");
+const requestReference = document.querySelector("#request-reference");
+let suggestedName = "";
+
+requestPanel.hidden = false;
+document.querySelector("#request-link").href = "#icon-request";
+if (location.hash === "#icon-request") requestPanel.open = true;
+
+function suggestApp(name) {
+  if (!requestName.value || requestName.value === suggestedName) {
+    requestName.value = name;
+    suggestedName = name;
+  }
+  requestPanel.open = true;
+}
+
+requestForm.addEventListener("submit", event => {
+  const name = requestName.value.trim();
+  if (!name) {
+    event.preventDefault();
+    requestName.value = "";
+    requestName.reportValidity();
+    return;
+  }
+
+  const reference = requestReference.value.trim();
+  const isLink = /^https?:\/\//i.test(reference);
+  requestForm.elements.namedItem("title").value = "missing icon — " + name;
+  requestForm.elements.namedItem("body").value = [
+    "**app name**", name,
+    "**store link**", isLink ? reference : "",
+    "**android package name (if known)**", isLink ? "" : reference
+  ].join("\n\n").trimEnd();
+});
+
 const lazyGlyphs = "IntersectionObserver" in window
   ? new IntersectionObserver((entries, observer) => {
       for (const entry of entries) {
@@ -193,7 +274,8 @@ function normalize(text) {
 }
 
 async function startGallery() {
-  const openAtInstall = location.hash === "#install";
+  const openingHash = location.hash;
+  const openingTarget = openingHash || (search.value ? "#gallery" : "");
   message.textContent = "loading icons…";
 
   try {
@@ -258,12 +340,14 @@ async function startGallery() {
     }
 
     function filter() {
-      const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+      const query = search.value.trim();
+      const terms = normalize(query).split(/\s+/).filter(Boolean);
       results = apps.filter(app => terms.every(term => app.search.includes(term)));
       preview.hidden = results.length === 0;
       suggestions.hidden = terms.length > 0;
       if (!terms.length) showSelectedSpecimen();
       else if (results[0]) showPreview(results[0].label, iconMask(results[0].icon));
+      else suggestApp(query);
 
       shown = 0;
       lazyGlyphs?.disconnect();
@@ -283,13 +367,14 @@ async function startGallery() {
     search.disabled = false;
     filter();
 
-    // The gallery adds height above the install section after the initial fragment jump.
-    if (openAtInstall && location.hash === "#install") {
-      document.querySelector("#install").scrollIntoView();
+    // Settle deep links after the gallery has taken its final initial height.
+    if (location.hash === openingHash && ["#gallery", "#install", "#icon-request"].includes(openingTarget)) {
+      document.querySelector(openingTarget).scrollIntoView();
     }
   } catch {
     message.textContent = "the gallery couldn't load. try refreshing.";
   }
 }
 
+setUpSectionNavigation();
 startGallery();
