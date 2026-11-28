@@ -1,0 +1,16 @@
+kuro + shiro artwork
+
+lawnicons contributors
+https://github.com/LawnchairLauncher/lawnicons/tree/c6abfd9875c8005e8c6962acf7fe92f73b197975
+Apache License 2.0. See apache-2.0.txt.
+Glyphs were rasterized, resized, recolored, and placed on new tiles.
+
+arcticons contributors
+https://github.com/Arcticons-Team/Arcticons/tree/da2fa5694ccfea800a9b88f556131a20908e95c1
+Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Adapted Arcticons glyphs and their rendered tiles are provided under CC BY-SA 4.0.
+Changes include rasterization, thicker strokes, resizing, recoloring, and new tiles.
+
+artwork.json identifies the upstream source, license, and resource for each glyph.
+App names and marks belong to their respective owners.

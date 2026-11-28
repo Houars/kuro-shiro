@@ -15,7 +15,7 @@ completely free and ad-free, with no subscriptions.
 2. open **good lock → theme park → icon → create new → icon → iconpack**.
 3. pick **kuro** or **shiro** under third party icon packs. save and apply.
 
-[request an icon](https://github.com/houars/kuro-shiro/issues/new?template=missing-icon.md) · [artwork credits](art/credits.md)
+[website](https://houars.github.io/kuro-shiro/) · [request an icon](https://github.com/houars/kuro-shiro/issues/new?template=missing-icon.md) · [artwork credits](art/credits.md)
 
 <details>
 <summary>build from source</summary>
