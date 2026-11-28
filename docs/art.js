@@ -236,21 +236,23 @@
     if (!context) return null;
 
     const quarter = Math.PI / 2;
-    // Negative depth runs behind the ink. The tail curls around the r's
-    // stem before joining the turn through the counter of the o.
+    // The tail crosses the r once, returns beneath its stem, and sweeps
+    // toward the o in one arc. Negative depth passes behind the letter ink.
     const coil = [
-      [.225, .244, .10], [.166, .344, .33], [.166, .518, .52], [.130, .631, .71],
-      [.064, .660, .74], [-.015, .694, .31], [-.011, .804, -.36],
-      [.075, .859, -.69], [.197, .864, -.36], [.325, .940, -.08],
-      [.471, 1.032, .14], [.57, .96, .18], [.67, 1.072, .30], [.83, 1.109, .32],
-      [.990, .995, .01], [1.048, .786, -.44], [1.034, .607, -.76], [.951, .536, -.72],
-      [.852, .577, -.43], [.789, .540, -.05], [.765, .385, .40],
-      [.780, .216, .66], [.855, .075, .79], [.944, .049, .82], [1.012, .124, .72]
+      [.239, .249, .10], [.189, .307, .27], [.154, .391, .43], [.146, .479, .58],
+      [.112, .549, .68], [.058, .576, .72], [.013, .608, .43], [.002, .657, .04],
+      [.024, .705, -.53], [.084, .735, -.70], [.168, .761, -.49], [.273, .803, -.27],
+      [.386, .858, -.08], [.499, .925, .12], [.614, .988, .29], [.725, 1.026, .38],
+      [.828, 1.025, .37], [.918, .978, .25], [.988, .899, .02], [1.035, .773, -.35],
+      [1.023, .646, -.66], [.950, .563, -.75], [.852, .566, -.48],
+      [.790, .529, -.11], [.761, .411, .36], [.782, .239, .65],
+      [.855, .085, .80], [.939, .048, .82], [1.009, .116, .71]
     ];
     const spine = [];
-    const segmentCount = 39;
+    const joints = [[], []];
+    const segmentCount = 35;
     const monospaced = 'px "JetBrains Mono", monospace';
-    const bodyInk = [":+#@@#;:", ";=%@@#;.", ".+#@@%=:"];
+    const bodyInk = [".:=#@#=;.", ".:=#%#=;."];
     let width, height, behindLetter;
 
     function spline(a, b, c, d, t) {
@@ -281,17 +283,36 @@
         const from = curve[cursor - 1], to = curve[cursor];
         const mix = (distance - from.length) / (to.length - from.length);
         const depth = from.z + (to.z - from.z) * mix;
-        const taper = Math.min(1, .48 + i * .027);
-        const size = Math.max(8.4, letter.height * .092) * taper * (1 + depth * .22);
+        const taper = .40 + .60 * Math.pow(i / segmentCount, .84);
+        const size = Math.max(8.4, letter.height * .088) * taper * (1 + depth * .19);
         spine.push({
           x: from.x + (to.x - from.x) * mix,
           y: from.y + (to.y - from.y) * mix,
           angle: Math.atan2(to.y - from.y, to.x - from.x),
           depth,
           size,
-          span: length / segmentCount,
           index: i
         });
+      }
+
+      for (const layer of joints) layer.length = 0;
+      for (let index = 1; index < spine.length; index++) {
+        const from = spine[index - 1], to = spine[index];
+        const back = from.depth < 0;
+        const size = Math.min(from.size, to.size) * .49;
+        const ink = .49 + Math.min(from.depth, to.depth) * .16;
+        const layer = Number(back);
+
+        if (back === (to.depth < 0)) {
+          joints[layer].push([from.x, from.y, to.x, to.y, size, ink]);
+          continue;
+        }
+
+        const fraction = from.depth / (from.depth - to.depth);
+        const x = from.x + (to.x - from.x) * fraction;
+        const y = from.y + (to.y - from.y) * fraction;
+        joints[layer].push([from.x, from.y, x, y, size, ink]);
+        joints[1 - layer].push([x, y, to.x, to.y, size, ink]);
       }
 
       spine.sort((a, b) => a.depth - b.depth);
@@ -315,6 +336,12 @@
       // A stroke on the back of the loop disappears behind the occupied
       // character cells. Blank space, including the counter, stays open.
       const stage = track.parentElement.getBoundingClientRect();
+      const prefix = track.parentElement.previousElementSibling.getBoundingClientRect();
+      const safeLeft = Math.max(0, prefix.right - bounds.left + 4);
+      context.beginPath();
+      context.rect(safeLeft, 0, Math.max(0, width - safeLeft), height);
+      context.clip();
+
       const left = stage.left - bounds.left;
       const top = stage.top - bounds.top;
       const advance = letter.width / Math.max(...element.textContent.split("\n").map(row => row.length));
@@ -351,14 +378,16 @@
       context.restore();
     }
 
-    function drawSegment({ x, y, angle, depth, size, span, index }, time) {
+    function drawSegment({ x, y, angle, depth, size, index }, time) {
       context.save();
       context.translate(x, y);
       context.rotate(angle);
-      const light = .75 + depth * .27;
+      const light = .72 + depth * .25;
       const head = index === segmentCount;
+      const progress = index / segmentCount;
       const wave = Math.sin(time * .0066 - index * .57);
-      const twitch = Math.sin(time * .012 + index * 1.4) * .048 + wave * .090;
+      const twitch = Math.sin(time * .012 + index * 1.4) * .042 + wave * .075;
+      const reach = .67 + .23 * Math.sin(progress * Math.PI) + .14 * progress + (index === 0 ? .16 : 0);
 
       for (const side of [-1, 1]) {
         if (head) {
@@ -374,39 +403,39 @@
           continue;
         }
 
-        const reach = .88 + .25 * Math.sin(index / segmentCount * Math.PI) + (index === 0 ? .28 : 0);
         const root = side * size * .44;
         const knee = side * size * (reach + side * twitch);
-        const foot = side * size * (reach + .29 + side * twitch * 1.8);
-        const back = size * (index === 0 ? -.97 : -.71);
+        const foot = side * size * (reach + .24 + side * twitch * 1.65);
+        const back = size * (index === 0 ? -.86 : -.65);
         limb(size * .03, root, -size * .21, knee, size * .34, light * .68);
-        mark(":", -size * .21, knee, size * .29, light * .76);
+        mark(":", -size * .21, knee, size * .27, light * .65);
         limb(-size * .21, knee, back, foot, size * .29, light * .64);
         mark(".", back - size * .12, foot, size * .30, light * .65);
       }
 
-      // A small neck between bands keeps the armor continuous around the curve.
-      if (index > 0) limb(-span * .74, 0, .11 * size, 0, size * .41, light * .59);
       context.rotate(quarter);
-      mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .20, size * .34, light * .91);
+      mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .20, size * .31, light * .82);
       mark(head ? ":[%@#]:" : bodyInk[index % bodyInk.length], 0, 0,
         size * (head ? .40 : .36), light);
       mark(head ? ":;%@%;:" : ".;=**=:.", 0, size * .20, size * .31, light * .77);
       context.restore();
     }
 
+    function drawLayer(back, time) {
+      // Join neighboring plates at their actual positions, including across turns.
+      for (const joint of joints[Number(back)]) limb(...joint);
+      for (const segment of spine) {
+        if ((segment.depth < 0) === back) drawSegment(segment, time);
+      }
+    }
+
     function draw(time) {
       context.clearRect(0, 0, width, height);
       context.save();
       if (behindLetter) context.clip(behindLetter, "evenodd");
-      for (const segment of spine) {
-        if (segment.depth < 0) drawSegment(segment, time);
-      }
+      drawLayer(true, time);
       context.restore();
-
-      for (const segment of spine) {
-        if (segment.depth >= 0) drawSegment(segment, time);
-      }
+      drawLayer(false, time);
     }
 
     return { resize, draw };
