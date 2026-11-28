@@ -4,8 +4,16 @@
   if (!ctx) return;
 
   const control = document.querySelector("#art-motion");
+  const artwork = canvas.closest("figure");
+  const artName = artwork.querySelector("[data-art-name]");
+  const artSwitch = artwork.querySelector(".art-switch");
+  const artButtons = [...artSwitch.querySelectorAll("button")];
+  let study = "eye";
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const alphabet = ".:-=+*#%@";
+  const sprites = document.createElement("canvas");
+  const spriteContext = sprites.getContext("2d");
+  if (!spriteContext) return;
   const tones = Array.from({ length: 9 }, (_, index) => "rgba(255,255,255," + (0.18 + index * .10) + ")");
   const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const step = 2 * Math.PI / 320;
@@ -42,6 +50,7 @@
   }
 
   let width, height, cell, rowHeight, columns, rows, depth, intensity;
+  let spriteWidth, spriteHeight;
   let pointerX = 0;
   let pointerY = 0;
   let pitch = 0;
@@ -52,8 +61,80 @@
   let visible = true;
   let paused = false;
 
-  function draw() {
-    if (!columns || !rows) return;
+  function traceEye() {
+    const phase = elapsed % 8400;
+    const open = Math.max(.08, Math.min(1, Math.abs(phase - 7860) / 145));
+    const slant = -.31 + yaw * .1;
+    const cos = Math.cos(slant), sin = Math.sin(slant);
+    const scale = Math.min(width / 2.36, height / 1.66);
+    const irisX = -.12 + yaw * .69 + .021 * Math.sin(elapsed * .0011);
+    const irisY = -.035 + pitch * .54 + .012 * Math.sin(elapsed * .00073);
+    const pupil = .124 + .009 * Math.sin(elapsed * .0016);
+
+    for (let row = 0; row < rows; row++) {
+      const v = ((row + .5) * rowHeight - height * .49) / scale;
+      for (let column = 0; column < columns; column++) {
+        const u = ((column + .5) * cell - width / 2) / scale;
+        const x = u * cos + v * sin;
+        const y = v * cos - u * sin;
+        if (Math.abs(x) >= 1.08 || Math.abs(y) > .77) continue;
+
+        const arc = Math.pow(Math.max(0, 1 - x * x), .79);
+        const grain = dither[(row % 4) * 4 + column % 4] / 16;
+        const fleck = .008 * Math.sin(x * 48 + y * 27);
+        const taper = .021 * arc * Math.sin(x * 3);
+        const upper = taper - open * arc * (.39 + x * .035);
+        const lower = taper + open * arc * (.26 - x * .045);
+        const distance = Math.min(Math.abs(y - upper), Math.abs(y - lower));
+        const edge = cell / scale * (.88 + grain * .24);
+        let light = 0;
+
+        if (Math.abs(x) < 1 && distance < edge) {
+          light = .83 - distance / edge * .31 + fleck * 9;
+        }
+
+        // Broken crosshatching and swept lashes follow the lid instead of the retina.
+        const crease = upper - arc * (.048 + .037 * Math.sin(x * 7 + .7));
+        if (Math.abs(x) < .93 && Math.abs(y - crease + fleck) < edge * .75) {
+          light = Math.max(light, .27 + grain * .32);
+        }
+        const above = upper - y;
+        const lash = (x - above * (.24 + .3 * x)) * 17 + above * above * 3;
+        const lashIndex = Math.round(lash);
+        const tip = .067 + arc * (.115 + .050 * Math.cos(lashIndex * 4.8));
+        if (above > .012 && above < tip && Math.abs(x) < .96 &&
+            Math.abs(lash - lashIndex) < .18 - .11 * (above / tip)) {
+          light = Math.max(light, (.65 - .24 * above / tip) * (.66 + grain * .45));
+        }
+        if (y > lower && y - lower < .045 * arc && Math.abs(x) < .86 && grain > .78) {
+          light = Math.max(light, .24);
+        }
+
+        if (Math.abs(x) < 1 && y > upper && y < lower) {
+          const dx = x - irisX;
+          const dy = y - irisY;
+          const radius = Math.hypot(dx, dy);
+          if (radius < .34) {
+            const theta = Math.atan2(dy, dx);
+            const fiber = .13 * Math.sin(theta * 37 + radius * 25)
+              + .097 * Math.sin(theta * 61 - radius * 31);
+            let ink = .53 + fiber + .125 * Math.sin(radius * 59) + grain * .18;
+            if (radius > .306) ink = .41 + fiber + grain * .16;
+            if (radius < pupil) ink = 0;
+            if (Math.hypot(dx + .059, dy + .106) < .043 ||
+                Math.hypot(dx - .105, dy - .071) < .019) ink = .99;
+            light = Math.max(light, ink);
+          } else if (grain > .68) {
+            light = Math.max(light, .10 + .21 * Math.max(0, .5 - distance * 2));
+          }
+        }
+
+        if (light > .13) intensity[row * columns + column] = Math.min(9, Math.ceil(light * 9));
+      }
+    }
+  }
+
+  function foldRibbon() {
     const angle = elapsed * .00016;
     const ax = .56 + .16 * Math.sin(angle) + pitch;
     const ay = -.30 + .25 * Math.sin(angle * .74) + yaw;
@@ -63,7 +144,6 @@
     const cz = Math.cos(az), sz = Math.sin(az);
     const scale = Math.min(width / 3.35, height / 3.10);
     depth.fill(-Infinity);
-    intensity.fill(0);
 
     for (const [x, y, z, nx, ny, nz, grain, edge] of surface) {
       const ry = y * cx - z * sx;
@@ -85,29 +165,34 @@
       depth[index] = pz;
       intensity[index] = Math.max(1, Math.min(9, Math.round((shade + noise * .17) * 9) + Number(edge)));
     }
+  }
+
+  function draw() {
+    if (!columns || !rows) return;
+    intensity.fill(0);
+    if (study === "eye") traceEye();
+    else foldRibbon();
 
     ctx.clearRect(0, 0, width, height);
-    let previous = 0;
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         const level = intensity[row * columns + column];
         if (!level) continue;
-        if (level !== previous) {
-          ctx.fillStyle = tones[level - 1];
-          previous = level;
-        }
-        ctx.fillText(alphabet[level - 1], (column + .5) * cell, (row + .5) * rowHeight);
+        ctx.drawImage(sprites, (level - 1) * spriteWidth, 0, spriteWidth, spriteHeight,
+          column * cell, row * rowHeight, cell, rowHeight);
       }
     }
   }
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (lastFrame && now - lastFrame < 66) return;
-    elapsed += lastFrame ? Math.min(100, now - lastFrame) : 0;
+    if (lastFrame && now - lastFrame < 32) return;
+    const delta = lastFrame ? Math.min(100, now - lastFrame) : 0;
+    elapsed += delta;
     lastFrame = now;
-    pitch += (pointerY - pitch) * .16;
-    yaw += (pointerX - yaw) * .16;
+    const follow = 1 - Math.exp(-delta / 235);
+    pitch += (pointerY - pitch) * follow;
+    yaw += (pointerX - yaw) * follow;
     draw();
   }
 
@@ -134,10 +219,37 @@
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    ctx.font = cell * 1.57 + 'px "JetBrains Mono", monospace';
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "center";
+    // Rasterize the nine characters once per size instead of typesetting every frame.
+    spriteWidth = Math.ceil(cell * pixelRatio);
+    spriteHeight = Math.ceil(rowHeight * pixelRatio);
+    sprites.width = spriteWidth * alphabet.length;
+    sprites.height = spriteHeight;
+    spriteContext.font = cell * 1.57 * pixelRatio + 'px "JetBrains Mono", monospace';
+    spriteContext.textBaseline = "middle";
+    spriteContext.textAlign = "center";
+    for (let index = 0; index < alphabet.length; index++) {
+      spriteContext.fillStyle = tones[index];
+      spriteContext.fillText(alphabet[index], (index + .5) * spriteWidth, spriteHeight / 2);
+    }
     draw();
+  }
+
+  artSwitch.hidden = false;
+  for (const button of artButtons) {
+    button.addEventListener("click", () => {
+      study = button.dataset.study;
+      const eye = study === "eye";
+      for (const option of artButtons) option.setAttribute("aria-pressed", String(option === button));
+      artName.textContent = eye ? "afterimage / ascii study" : "fold / ascii study";
+      artwork.setAttribute("aria-label", eye
+        ? "afterimage, a sketch of an eye drawn with ASCII characters"
+        : "fold, a procedural ribbon drawn with ASCII characters");
+      draw();
+      if (!motion.matches && canvas.animate) {
+        canvas.getAnimations().forEach(animation => animation.cancel());
+        canvas.animate([{ opacity: .26 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
+      }
+    });
   }
 
   control.addEventListener("click", () => {
@@ -148,7 +260,7 @@
     if (event.pointerType !== "mouse") return;
     const bounds = canvas.getBoundingClientRect();
     pointerX = (event.clientX - bounds.left - width / 2) / width * .70;
-    pointerY = (event.clientY - bounds.top - height / 2) / height * -.55;
+    pointerY = (event.clientY - bounds.top - height / 2) / height * (study === "eye" ? .55 : -.55);
   });
   canvas.addEventListener("pointerleave", () => {
     pointerX = pointerY = 0;
@@ -162,7 +274,7 @@
       playback();
     }).observe(canvas);
   }
-  document.fonts.ready.then(draw);
+  document.fonts.ready.then(resize);
   resize();
   playback();
 })();

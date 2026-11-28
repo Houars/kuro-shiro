@@ -11,14 +11,14 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="art.js?v=3" defer></script>
-  <script src="site.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="art.js?v=4" defer></script>
+  <script src="site.js?v=4" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
   <a class="skip" href="#main">skip to content</a>
-  <header class="masthead frame">
+  <header id="top" class="masthead frame" tabindex="-1">
     <a class="wordmark" href="./">kuro<span>+</span>shiro</a>
     <nav aria-label="main">
       <a href="#gallery">icons</a>
@@ -33,8 +33,31 @@
         <p class="technical eyebrow"><span aria-hidden="true">[</span> samsung one ui <span aria-hidden="true">]</span></p>
         <h1 id="title">
           <span class="sr-only">kuro + shiro</span>
-          <span class="title-line" aria-hidden="true" data-scramble>kuro</span>
-          <span class="title-line" aria-hidden="true"><i>+</i><span data-scramble>shiro</span></span>
+          <span class="title-prefixes" aria-hidden="true">
+            <span class="title-line" data-scramble>ku</span>
+            <span class="title-line" data-scramble>shi</span>
+          </span>
+          <span class="title-suffix" aria-hidden="true">****#:    #%%%###*:                       :#%%%%%%#=
+%@@@@+ :@@@@@@@######                  #%@@@%%@@@##%%%%
+@%@@@+%@@@@@@%@##%*##=*              ##%@%%@%%@#%*##*##**
+%@%@@=@@%        *#*#*#*            #%%@%@%#      +**=*=*=
+%%@@@@@           :##*##=          #@@%@@:           *==**=
+@@@%%%             =****%          @@@%%:             ===+*+
+#%%%%#              **###         *@@@@@              +===**
+%@@#%=              **#%#.        %@@@@@              :=**=*
+@%%#%=              =*##%.        @@@@@@              :*#*#*
+%@%@%+                            %@@@@#              :**#*%
+@%#%%+                            %@%@@%              +###%%
+@@@%%+                            %@@@%#              +%%%%%
+%%%%%=                            #%%%%#              +@@@%%
+@@#%%+                            #%*##=              +@%@@@
+@%%#%+                            *##*#=              *@@@@@
+#%##%+                             #*=*=              %@@@@*
+##**#+                             *==**=            %%@@@@
+=====:                              ==+++++        *####%%
+=***=:                               *===***=**##*##%%@#%
+*+=*=:                                 *#=*#*#%##*#%#%@:
++=+==+                                    *%#%#@%#%#+</span>
         </h1>
         <p class="intro">two monochrome icon packs.<br>750+ icons each. free, ad-free, no subscriptions.</p>
         <div class="downloads">
@@ -42,15 +65,21 @@
           <a class="download" aria-label="download shiro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/shiro.apk">shiro.apk <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <figure class="artwork" aria-label="fold, a procedural ribbon drawn with ASCII characters">
+      <figure class="artwork" aria-label="afterimage, a sketch of an eye drawn with ASCII characters">
         <div class="art-window">
           <canvas id="fold" aria-hidden="true"></canvas>
           <span class="registration" aria-hidden="true">+</span>
           <span class="registration" aria-hidden="true">+</span>
         </div>
         <figcaption>
-          <span>fold / ascii study</span>
-          <button id="art-motion" type="button" hidden>pause art</button>
+          <span data-art-name>afterimage / ascii study</span>
+          <div class="art-controls">
+            <div class="art-switch" role="group" aria-label="ascii artwork" hidden>
+              <button type="button" data-study="eye" aria-pressed="true">eye</button>
+              <button type="button" data-study="fold" aria-pressed="false">fold</button>
+            </div>
+            <button id="art-motion" type="button" hidden>pause art</button>
+          </div>
         </figcaption>
       </figure>
 
@@ -63,7 +92,7 @@
       </div>
     </section>
 
-    <section id="gallery" class="gallery frame" aria-labelledby="gallery-title">
+    <section id="gallery" class="gallery frame" aria-labelledby="gallery-title" tabindex="-1">
       <div class="gallery-heading" data-reveal>
         <h2 id="gallery-title">icon index<span>.</span></h2>
         <p>same shapes. two sides.</p>
@@ -102,7 +131,7 @@
       <noscript><p>enable javascript to browse the full gallery.</p></noscript>
     </section>
 
-    <section id="install" class="afterword frame" data-reveal aria-label="installation and links">
+    <section id="install" class="afterword frame" data-reveal aria-label="installation and links" tabindex="-1">
       <div>
         <details>
           <summary>how to install <span aria-hidden="true"></span></summary>
@@ -129,6 +158,7 @@
 
   <footer class="footer frame">
     <p><em>vibecoded with questionable confidence.</em><br>we'll all cry about it later.</p>
+    <a class="return-link" href="#top">back to top <span aria-hidden="true">↑</span></a>
     <button class="fish-trigger" type="button" aria-label="look under the surface" aria-controls="fish" aria-expanded="false" hidden>···</button>
     <div id="fish" class="fish-note" hidden>
       <button id="fish-swim" type="button" aria-label="make the fish swim"><code aria-hidden="true">&gt;&lt;(((*&gt;</code></button>

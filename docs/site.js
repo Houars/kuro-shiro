@@ -1,4 +1,60 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Ease only deliberate section jumps. Wheel, touch, and keyboard scrolling stay native.
+function setUpSectionNavigation() {
+  let frame = 0;
+  const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab", "Escape"]);
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  for (const event of ["wheel", "pointerdown", "touchstart", "popstate", "hashchange"]) {
+    window.addEventListener(event, stop, { passive: true });
+  }
+  window.addEventListener("keydown", event => {
+    if (scrollKeys.has(event.key)) stop();
+  });
+  motion.addEventListener("change", stop);
+
+  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"]')) {
+    const hash = link.hash;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) continue;
+
+    link.addEventListener("click", event => {
+      if (motion.matches || event.defaultPrevented || event.button !== 0 ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+      event.preventDefault();
+      stop();
+      if (location.hash !== hash) history.pushState(null, "", hash);
+
+      const start = scrollY;
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const limit = document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight;
+      const end = Math.max(0, Math.min(limit, start + target.getBoundingClientRect().top - margin));
+      const distance = end - start;
+      target.focus({ preventScroll: true });
+      if (Math.abs(distance) < 1) return;
+
+      const duration = Math.min(880, 370 + Math.sqrt(Math.abs(distance)) * 9);
+      let begin;
+      function move(now) {
+        begin ??= now;
+        const progress = Math.min(1, (now - begin) / duration);
+        const eased = progress * progress * (3 - 2 * progress);
+        window.scrollTo({ top: start + distance * eased, behavior: "instant" });
+        frame = progress < 1 ? requestAnimationFrame(move) : 0;
+      }
+      frame = requestAnimationFrame(move);
+    });
+  }
+}
+
+setUpSectionNavigation();
+
 const packButtons = [...document.querySelectorAll("[data-select-pack]")];
 const themeColor = document.querySelector('meta[name="theme-color"]');
 let targetPack = document.body.dataset.pack;
@@ -40,7 +96,7 @@ function resolveCharacters(nodes) {
           motion.matches || column <= step - 1 ? char : scrambleLetters[(column * 3 + step * 5) % scrambleLetters.length]
         ).join("");
       });
-    }, 70 + step * 45);
+    }, step * 42);
   }
 }
 
@@ -159,7 +215,7 @@ document.querySelector("#fish-swim").addEventListener("click", () => {
   if (!motion.matches && fishSwim.animate) {
     swim = fishSwim.animate([
       { transform: "translateX(0)" },
-      { transform: "translateX(" + (fishReversed ? "-1.5rem" : "1.5rem") + ")" },
+      { transform: "translate(" + (fishReversed ? "-1.5rem" : "1.5rem") + ", -.24rem)" },
       { transform: "translateX(0)" }
     ], { duration: 420, easing: "ease-in-out" });
   }
@@ -193,6 +249,7 @@ function normalize(text) {
 }
 
 async function startGallery() {
+  const openAtInstall = location.hash === "#install";
   message.textContent = "loading icons…";
 
   try {
@@ -276,6 +333,11 @@ async function startGallery() {
     more.addEventListener("click", () => addPage(true));
     search.disabled = false;
     filter();
+
+    // The gallery adds height above the install section after the initial fragment jump.
+    if (openAtInstall && location.hash === "#install") {
+      document.querySelector("#install").scrollIntoView();
+    }
   } catch {
     message.textContent = "the gallery couldn't load. try refreshing.";
   }
