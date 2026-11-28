@@ -10,51 +10,72 @@
   <meta property="og:image" content="https://raw.githubusercontent.com/Houars/kuro-shiro/main/art/social-preview.png">
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="site.js?v=2" defer></script>
+  <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="art.js?v=3" defer></script>
+  <script src="site.js?v=3" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
   <a class="skip" href="#main">skip to content</a>
   <header class="masthead frame">
-    <a class="wordmark" href="./">kuro <span>+</span> shiro</a>
+    <a class="wordmark" href="./">kuro<span>+</span>shiro</a>
     <nav aria-label="main">
-      <a href="#gallery">gallery</a>
+      <a href="#gallery">icons</a>
       <a href="#install">install</a>
       <a href="https://github.com/Houars/kuro-shiro">github</a>
     </nav>
   </header>
 
-  <main id="main" class="frame" tabindex="-1">
-    <section class="hero" aria-labelledby="title">
+  <main id="main" tabindex="-1">
+    <section class="hero frame" aria-labelledby="title">
       <div class="hero-copy">
-        <p class="technical eyebrow"><span></span> android / samsung one ui</p>
+        <p class="technical eyebrow"><span aria-hidden="true">[</span> samsung one ui <span aria-hidden="true">]</span></p>
         <h1 id="title">
-          <span class="title-mask"><span>kuro</span></span>
-          <span class="title-mask"><span><b>+</b> shiro</span></span>
+          <span class="sr-only">kuro + shiro</span>
+          <span class="title-line" aria-hidden="true" data-scramble>kuro</span>
+          <span class="title-line" aria-hidden="true"><i>+</i><span data-scramble>shiro</span></span>
         </h1>
-        <p class="intro">two monochrome icon packs.<br>a little quiet for your home screen.</p>
-        <p class="terms"><strong>750+ icons</strong> per pack. completely free, ad-free, no subscriptions.</p>
-        <div class="downloads" aria-label="apk downloads">
-          <a class="download" aria-label="download kuro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/kuro.apk">kuro<span>.apk</span></a>
-          <a class="download" aria-label="download shiro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/shiro.apk">shiro<span>.apk</span></a>
+        <p class="intro">two monochrome icon packs.<br>750+ icons each. free, ad-free, no subscriptions.</p>
+        <div class="downloads">
+          <a class="download" aria-label="download kuro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/kuro.apk">kuro.apk <span aria-hidden="true">↓</span></a>
+          <a class="download" aria-label="download shiro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/shiro.apk">shiro.apk <span aria-hidden="true">↓</span></a>
         </div>
       </div>
+      <figure class="artwork" aria-label="fold, a procedural ribbon drawn with ASCII characters">
+        <div class="art-window">
+          <canvas id="fold" aria-hidden="true"></canvas>
+          <span class="registration" aria-hidden="true">+</span>
+          <span class="registration" aria-hidden="true">+</span>
+        </div>
+        <figcaption>
+          <span>fold / ascii study</span>
+          <button id="art-motion" type="button" hidden>pause art</button>
+        </figcaption>
+      </figure>
 
-      <figure class="showcase" aria-label="interactive icon preview">
-        <div class="plate">
-          <div class="plate-head technical">
-            <span>icon preview</span><span data-pack-name>kuro</span>
-          </div>
-          <div class="viewfinder">
-            <div class="dial" aria-hidden="true"><span></span></div>
-            <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')">
-              <span class="glyph"></span>
-            </div>
-          </div>
-          <span class="plate-name technical" id="specimen-name" aria-live="polite">reddit</span>
-          <div class="plate-icons" role="group" aria-label="featured icons">
+      <div class="hero-foot">
+        <div class="pack-switch" role="group" aria-label="preview pack">
+          <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+          <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
+        </div>
+        <a href="#gallery">explore the icons <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery frame" aria-labelledby="gallery-title">
+      <div class="gallery-heading" data-reveal>
+        <h2 id="gallery-title">icon index<span>.</span></h2>
+        <p>same shapes. two sides.</p>
+      </div>
+      <figure class="specimen-study" aria-label="interactive icon studies" data-reveal>
+        <div class="specimen-output">
+          <pre id="ascii-icon" aria-hidden="true"></pre>
+          <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph"></span></div>
+        </div>
+        <figcaption>
+          <span class="technical" id="specimen-name" aria-live="polite">reddit</span>
+          <div class="specimens" role="group" aria-label="featured icons">
             <button class="tile specimen" type="button" aria-label="reddit" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="gmail" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="spotify" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
@@ -62,22 +83,8 @@
             <button class="tile specimen" type="button" aria-label="chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
             <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
           </div>
-        </div>
-        <figcaption class="plate-caption">
-          <a href="#gallery">explore all icons <span aria-hidden="true">↓</span></a>
-          <div class="pack-switch" role="group" aria-label="preview pack">
-            <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
-            <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
-          </div>
         </figcaption>
       </figure>
-    </section>
-
-    <section id="gallery" class="gallery" aria-labelledby="gallery-title">
-      <div class="gallery-heading">
-        <h2 id="gallery-title">the gallery<span>.</span></h2>
-        <p>same shapes. two sides.</p>
-      </div>
       <div class="gallery-controls">
         <label class="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
@@ -95,7 +102,7 @@
       <noscript><p>enable javascript to browse the full gallery.</p></noscript>
     </section>
 
-    <section id="install" class="afterword" aria-label="installation and links">
+    <section id="install" class="afterword frame" data-reveal aria-label="installation and links">
       <div>
         <details>
           <summary>how to install <span aria-hidden="true"></span></summary>
@@ -123,8 +130,8 @@
   <footer class="footer frame">
     <p><em>vibecoded with questionable confidence.</em><br>we'll all cry about it later.</p>
     <button class="fish-trigger" type="button" aria-label="look under the surface" aria-controls="fish" aria-expanded="false" hidden>···</button>
-    <div id="fish" class="fish-note" role="status" hidden>
-      <img width="36" height="36" loading="lazy" decoding="async" src="assets/houars.webp" alt="">
+    <div id="fish" class="fish-note" hidden>
+      <button id="fish-swim" type="button" aria-label="make the fish swim"><code aria-hidden="true">&gt;&lt;(((*&gt;</code></button>
       <span>found a fish. it has no roadmap.</span>
     </div>
   </footer>
