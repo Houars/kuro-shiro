@@ -28,11 +28,11 @@ for (const specimen of specimens) {
     for (const option of specimens) {
       option.setAttribute("aria-pressed", String(option === specimen));
     }
-    featured.style.setProperty("--glyph", specimen.style.getPropertyValue("--glyph"));
+    featured?.style.setProperty("--glyph", specimen.style.getPropertyValue("--glyph"));
     specimenName.textContent = specimen.getAttribute("aria-label");
 
     featuredReveal?.cancel();
-    if (!motion.matches && featured.animate) {
+    if (!motion.matches && featured?.animate) {
       featuredReveal = featured.animate([
         { clipPath: "inset(10% 0 10% 0)", opacity: 0.75, transform: "translateY(5px) scale(.985)" },
         { clipPath: "inset(0)", opacity: 1, transform: "none" }
