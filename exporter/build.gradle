@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'local.kuroshiro.exporter'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'local.kuroshiro.exporter'
+        minSdk 33
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+}

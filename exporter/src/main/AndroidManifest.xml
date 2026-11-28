@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent></queries>
+  <application android:label="Kuro Shiro Exporter" android:allowBackup="false"/>
+  <instrumentation android:name=".IconExport" android:targetPackage="local.kuroshiro.exporter"/>
+</manifest>

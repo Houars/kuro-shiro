@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">shiro</string>
+    <string name="instructions">%1$s\n\napply in good lock → theme park → icon.</string>
+</resources>

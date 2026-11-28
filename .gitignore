@@ -1,0 +1,15 @@
+/.gradle/
+**/build/
+__pycache__/
+local.properties
+/launcher-icons.zip
+/launcher-icons.tmp
+/overrides/
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env*
