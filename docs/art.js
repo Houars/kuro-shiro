@@ -64,12 +64,12 @@
   function traceEye() {
     const phase = elapsed % 8400;
     const open = Math.max(.08, Math.min(1, Math.abs(phase - 7860) / 145));
-    const slant = -.31 + yaw * .1;
+    const slant = -.32 + yaw * .1;
     const cos = Math.cos(slant), sin = Math.sin(slant);
-    const scale = Math.min(width / 2.36, height / 1.66);
-    const irisX = -.12 + yaw * .69 + .021 * Math.sin(elapsed * .0011);
+    const scale = Math.min(width / 2.22, height / 1.66);
+    const irisX = -.14 + yaw * .69 + .021 * Math.sin(elapsed * .0011);
     const irisY = -.035 + pitch * .54 + .012 * Math.sin(elapsed * .00073);
-    const pupil = .124 + .009 * Math.sin(elapsed * .0016);
+    const pupil = .123 + .009 * Math.sin(elapsed * .0016);
 
     for (let row = 0; row < rows; row++) {
       const v = ((row + .5) * rowHeight - height * .49) / scale;
@@ -77,59 +77,75 @@
         const u = ((column + .5) * cell - width / 2) / scale;
         const x = u * cos + v * sin;
         const y = v * cos - u * sin;
-        if (Math.abs(x) >= 1.08 || Math.abs(y) > .77) continue;
+        if (Math.abs(x) >= 1.08 || Math.abs(y) > .83) continue;
 
         const arc = Math.pow(Math.max(0, 1 - x * x), .79);
         const grain = dither[(row % 4) * 4 + column % 4] / 16;
-        const fleck = .008 * Math.sin(x * 48 + y * 27);
-        const taper = .021 * arc * Math.sin(x * 3);
-        const upper = taper - open * arc * (.39 + x * .035);
-        const lower = taper + open * arc * (.26 - x * .045);
-        const distance = Math.min(Math.abs(y - upper), Math.abs(y - lower));
-        const edge = cell / scale * (.88 + grain * .24);
+        const fleck = .006 * Math.sin(x * 48 + y * 27);
+        const taper = .025 * arc * Math.sin(x * 3);
+        const upper = taper - open * arc * (.395 + x * .045);
+        const lower = taper + open * arc * (.27 - x * .045);
+        const above = upper - y;
+        const below = y - lower;
+        const distance = Math.min(Math.abs(above), Math.abs(below));
+        const edge = cell / scale * (.84 + grain * .26);
         let light = 0;
 
-        if (Math.abs(x) < 1 && distance < edge) {
-          light = .83 - distance / edge * .31 + fleck * 9;
+        if (Math.abs(x) < 1 && distance < edge * 1.42) {
+          const ridge = Math.abs(above) < Math.abs(below) ? .96 : .78;
+          light = ridge - distance / edge * .37 + fleck * 9;
         }
 
-        // Broken crosshatching and swept lashes follow the lid instead of the retina.
-        const crease = upper - arc * (.048 + .037 * Math.sin(x * 7 + .7));
-        if (Math.abs(x) < .93 && Math.abs(y - crease + fleck) < edge * .75) {
-          light = Math.max(light, .27 + grain * .32);
+        // Two broken creases and swept lashes follow the lid like pencil strokes.
+        const crease = upper - arc * (.049 + .028 * Math.sin(x * 7 + .7));
+        const brow = upper - arc * (.123 + .018 * Math.cos(x * 10));
+        if (Math.abs(x) < .97 && Math.abs(y - crease + fleck) < edge * .66) {
+          light = Math.max(light, .35 + grain * .36);
         }
-        const above = upper - y;
-        const lash = (x - above * (.24 + .3 * x)) * 17 + above * above * 3;
+        if (x > -.68 && x < .92 && Math.abs(y - brow) < edge * .47 && grain > .30) {
+          light = Math.max(light, .19 + grain * .26);
+        }
+
+        const lash = (x - above * (.36 + .48 * x) - above * above * (1 + .2 * x)) * 15.5;
         const lashIndex = Math.round(lash);
-        const tip = .067 + arc * (.115 + .050 * Math.cos(lashIndex * 4.8));
-        if (above > .012 && above < tip && Math.abs(x) < .96 &&
-            Math.abs(lash - lashIndex) < .18 - .11 * (above / tip)) {
-          light = Math.max(light, (.65 - .24 * above / tip) * (.66 + grain * .45));
+        const tip = .063 + arc * (.153 + .060 * Math.cos(lashIndex * 4.8)) + .035 * Math.max(0, x);
+        const streak = Math.abs(lash - lashIndex);
+        if (above > .009 && above < tip && Math.abs(x) < 1.015 && streak < .22 - .12 * (above / tip)) {
+          light = Math.max(light, (.81 - .29 * above / tip) * (.76 + grain * .31));
         }
-        if (y > lower && y - lower < .045 * arc && Math.abs(x) < .86 && grain > .78) {
-          light = Math.max(light, .24);
+        const lowerLash = (x - below * (.32 + x * .19)) * 19;
+        if (below > .008 && below < arc * (.043 + .018 * Math.cos(x * 64)) &&
+            Math.abs(lowerLash - Math.round(lowerLash)) < .15) {
+          light = Math.max(light, .23 + grain * .29);
         }
 
         if (Math.abs(x) < 1 && y > upper && y < lower) {
           const dx = x - irisX;
           const dy = y - irisY;
           const radius = Math.hypot(dx, dy);
-          if (radius < .34) {
+          if (radius < .385) {
             const theta = Math.atan2(dy, dx);
-            const fiber = .13 * Math.sin(theta * 37 + radius * 25)
-              + .097 * Math.sin(theta * 61 - radius * 31);
-            let ink = .53 + fiber + .125 * Math.sin(radius * 59) + grain * .18;
-            if (radius > .306) ink = .41 + fiber + grain * .16;
+            const fiber = .15 * Math.sin(theta * 37 + radius * 30)
+              + .106 * Math.sin(theta * 67 - radius * 34);
+            const ring = .092 * Math.cos(radius * 79) + .057 * Math.sin(radius * 121);
+            const glancingLight = .095 * Math.cos(theta + 1.98);
+            let ink = .56 + fiber + ring + glancingLight + grain * .16;
+            if (radius > .348) ink = .43 + fiber + grain * .18;
+            if (radius > .369) ink = .25 + fiber + grain * .12;
             if (radius < pupil) ink = 0;
-            if (Math.hypot(dx + .059, dy + .106) < .043 ||
-                Math.hypot(dx - .105, dy - .071) < .019) ink = .99;
+            const flare = Math.hypot((dx + .074) * .84, (dy + .11) * 1.28);
+            if (flare < .056 || Math.hypot(dx - .124, dy - .079) < .020) ink = 1;
+            else if (flare < .079) ink = Math.max(ink, .77 - grain * .14);
             light = Math.max(light, ink);
-          } else if (grain > .68) {
-            light = Math.max(light, .10 + .21 * Math.max(0, .5 - distance * 2));
+          } else {
+            const rim = Math.max(0, 1 - distance * 6);
+            const reflection = Math.max(0, 1 - Math.abs(y - lower + .052 * arc) * 20);
+            const sclera = .12 + .23 * rim + .11 * reflection + .04 * Math.cos(x * 17 + y * 7);
+            if (grain > .57) light = Math.max(light, sclera);
           }
         }
 
-        if (light > .13) intensity[row * columns + column] = Math.min(9, Math.ceil(light * 9));
+        if (light > .14) intensity[row * columns + column] = Math.min(9, Math.ceil(light * 9));
       }
     }
   }
