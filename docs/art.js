@@ -53,8 +53,8 @@
 
   let width, height, cell, rowHeight, columns, rows, depth, intensity;
   let spriteWidth, spriteHeight;
-  let pointerX = 0;
-  let pointerY = 0;
+  let pointer;
+  let artCenterX, artCenterY;
   let pitch = 0;
   let yaw = 0;
   let elapsed = 0;
@@ -67,11 +67,11 @@
   function traceEye() {
     const phase = elapsed % 8400;
     const open = Math.max(.08, Math.min(1, Math.abs(phase - 7860) / 145));
-    const slant = -.32 + yaw * .1;
+    const slant = -.32;
     const cos = Math.cos(slant), sin = Math.sin(slant);
     const scale = Math.min(width / 2.22, height / 1.66);
-    const irisX = -.14 + yaw * .69 + .021 * Math.sin(elapsed * .0011);
-    const irisY = -.035 + pitch * .54 + .012 * Math.sin(elapsed * .00073);
+    const irisX = -.11 + yaw * .84 + .021 * Math.sin(elapsed * .0011);
+    const irisY = -.045 + pitch * .61 + .012 * Math.sin(elapsed * .00073);
     const pupil = .123 + .009 * Math.sin(elapsed * .0016);
 
     for (let row = 0; row < rows; row++) {
@@ -80,14 +80,14 @@
         const u = ((column + .5) * cell - width / 2) / scale;
         const x = u * cos + v * sin;
         const y = v * cos - u * sin;
-        if (Math.abs(x) >= 1.08 || Math.abs(y) > .83) continue;
+        if (x < -1.10 || x > 1.16 || Math.abs(y) > .83) continue;
 
         const arc = Math.pow(Math.max(0, 1 - x * x), .79);
         const grain = dither[(row % 4) * 4 + column % 4] / 16;
         const fleck = .006 * Math.sin(x * 48 + y * 27);
-        const taper = .025 * arc * Math.sin(x * 3);
+        const taper = .037 * x * x * (x < 0 ? 1 : -.27) + .025 * arc * Math.sin(x * 3);
         const upper = taper - open * arc * (.395 + x * .045);
-        const lower = taper + open * arc * (.27 - x * .045);
+        const lower = taper + open * arc * (.275 - x * .076 + .026 * Math.cos(x * 4));
         const above = upper - y;
         const below = y - lower;
         const distance = Math.min(Math.abs(above), Math.abs(below));
@@ -95,7 +95,7 @@
         let light = 0;
 
         if (Math.abs(x) < 1 && distance < edge * 1.42) {
-          const ridge = Math.abs(above) < Math.abs(below) ? .96 : .78;
+          const ridge = Math.abs(above) < Math.abs(below) ? .96 : .85 - .14 * Math.max(0, x);
           light = ridge - distance / edge * .37 + fleck * 9;
         }
 
@@ -116,10 +116,34 @@
         if (above > .009 && above < tip && Math.abs(x) < 1.015 && streak < .22 - .12 * (above / tip)) {
           light = Math.max(light, (.81 - .29 * above / tip) * (.76 + grain * .31));
         }
-        const lowerLash = (x - below * (.32 + x * .19)) * 19;
-        if (below > .008 && below < arc * (.043 + .018 * Math.cos(x * 64)) &&
-            Math.abs(lowerLash - Math.round(lowerLash)) < .15) {
-          light = Math.max(light, .23 + grain * .29);
+        // The inner corner is rounded. The outer corner trails into a finer stroke.
+        const inner = Math.hypot((x + .956) / .065, (y - .035) / .047);
+        if (open > .24 && x < -.87 && inner > .51 && inner < 1.06) {
+          light = Math.max(light, .29 + .44 * (1 - inner) + .20 * grain);
+        }
+        if (x > .91) {
+          const extension = (x - .91) / .236;
+          const tipLine = -.052 + .051 * Math.sin(extension * 2.6) - .061 * extension * extension;
+          if (extension < 1 && Math.abs(y - tipLine) < edge * (1.01 - extension * .62)) {
+            light = Math.max(light, .69 - .43 * extension + .12 * grain);
+          }
+        }
+
+        // A detached fold and sparse lashes give the lower lid weight and curvature.
+        const underFold = lower + arc * (.074 + .018 * Math.sin(x * 6.6 - .4));
+        if (x > -.90 && x < .95 && Math.abs(y - underFold + fleck) < edge * .69 && grain > .34) {
+          light = Math.max(light, .24 + .20 * grain + .12 * (1 - Math.abs(x)));
+        }
+        const lowerLash = (x - below * (.43 + x * .33) - below * below * 1.2) * 17.7;
+        const lowerTip = arc * (.057 + .026 * Math.cos(Math.round(lowerLash) * 4.2));
+        if (x > -.63 && x < .96 && below > .008 && below < lowerTip &&
+            Math.abs(lowerLash - Math.round(lowerLash)) < .21 - .07 * below / lowerTip) {
+          light = Math.max(light, .37 + grain * .22);
+        }
+        const rimLine = lower - arc * .031;
+        const waterLight = Math.max(0, 1 - Math.abs(y - rimLine) / (edge * .77));
+        if (open > .25 && x > -.925 && x < .91 && y < lower && y > upper && waterLight > .20) {
+          light = Math.max(light, waterLight * (.53 + .24 * Math.cos(x * 2.4)) + grain * .13);
         }
 
         if (Math.abs(x) < 1 && y > upper && y < lower) {
@@ -132,7 +156,8 @@
               + .106 * Math.sin(theta * 67 - radius * 34);
             const ring = .092 * Math.cos(radius * 79) + .057 * Math.sin(radius * 121);
             const glancingLight = .095 * Math.cos(theta + 1.98);
-            let ink = .56 + fiber + ring + glancingLight + grain * .16;
+            const hood = Math.min(.16, Math.max(0, .126 - (y - upper)) * 1.35);
+            let ink = .56 + fiber + ring + glancingLight + grain * .16 - hood;
             if (radius > .348) ink = .43 + fiber + grain * .18;
             if (radius > .369) ink = .25 + fiber + grain * .12;
             if (radius < pupil) ink = 0;
@@ -208,84 +233,173 @@
     if (!context) return null;
 
     const quarter = Math.PI / 2;
-    const body = "@ooooooooooo+:";
-    let width, height, size, path, length, straight;
+    // The centerline is written relative to the ASCII letter. Negative depth
+    // runs behind its ink, with the turn visible inside the counter of the o.
+    const coil = [
+      [.57, .96, .18], [.67, 1.072, .30], [.83, 1.109, .32], [.990, .995, .01],
+      [1.048, .786, -.44], [1.034, .607, -.76], [.951, .536, -.72],
+      [.852, .577, -.43], [.789, .540, -.05], [.765, .385, .40],
+      [.780, .216, .66], [.855, .075, .79], [.944, .049, .82], [1.012, .124, .72]
+    ];
+    const spine = [];
+    const segmentCount = 23;
+    const monospaced = 'px "JetBrains Mono", monospace';
+    const bodyInk = [":+#@@#;:", ";=%@@#;.", ".+#@@%=:"];
+    let width, height, behindLetter;
+
+    function spline(a, b, c, d, t) {
+      return b + .5 * t * ((c - a) + t * ((2 * a - 5 * b + 4 * c - d) + t * (3 * b - a - 3 * c + d)));
+    }
+
+    function buildSpine(letter, left, top) {
+      const curve = [];
+      let length = 0;
+
+      for (let i = 0; i < coil.length - 1; i++) {
+        const points = [coil[Math.max(0, i - 1)], coil[i], coil[i + 1], coil[Math.min(coil.length - 1, i + 2)]];
+        for (let j = 0; j < 20 + Number(i === coil.length - 2); j++) {
+          const [x, y, z] = [0, 1, 2].map(axis => spline(...points.map(point => point[axis]), j / 20));
+          const px = left + x * letter.width;
+          const py = top + y * letter.height;
+          const previous = curve.at(-1);
+          if (previous) length += Math.hypot(px - previous.x, py - previous.y);
+          curve.push({ x: px, y: py, z, length });
+        }
+      }
+
+      spine.length = 0;
+      let cursor = 1;
+      for (let i = 0; i <= segmentCount; i++) {
+        const distance = length * i / segmentCount;
+        while (cursor < curve.length - 1 && distance > curve[cursor].length) cursor++;
+        const from = curve[cursor - 1], to = curve[cursor];
+        const mix = (distance - from.length) / (to.length - from.length);
+        const depth = from.z + (to.z - from.z) * mix;
+        const taper = Math.min(1, .63 + i * .115);
+        const size = Math.max(8.4, letter.height * .092) * taper * (1 + depth * .22);
+        spine.push({
+          x: from.x + (to.x - from.x) * mix,
+          y: from.y + (to.y - from.y) * mix,
+          angle: Math.atan2(to.y - from.y, to.x - from.x),
+          depth,
+          size,
+          span: length / segmentCount,
+          index: i
+        });
+      }
+
+      spine.sort((a, b) => a.depth - b.depth);
+    }
 
     function resize() {
       const bounds = track.getBoundingClientRect();
+      const element = track.previousElementSibling;
+      const letter = element.getBoundingClientRect();
+      const { fontSize, lineHeight } = getComputedStyle(element);
       width = bounds.width;
       height = bounds.height;
-      size = Math.min(11, Math.max(8, height * .05));
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
       track.width = Math.round(width * dpr);
       track.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      context.font = size + 'px "JetBrains Mono", monospace';
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.fillStyle = "#fff";
 
-      const title = track.parentElement.getBoundingClientRect();
-      context.beginPath();
-      context.rect(0, 0, width, height);
-      context.rect(title.left - bounds.left, title.top - bounds.top, title.width, title.height);
-      context.clip("evenodd");
+      // A stroke on the back of the loop disappears behind the occupied
+      // character cells. Blank space, including the counter, stays open.
+      const stage = track.parentElement.getBoundingClientRect();
+      const left = stage.left - bounds.left;
+      const top = stage.top - bounds.top;
+      const advance = letter.width / Math.max(...element.textContent.split("\n").map(row => row.length));
+      const rowHeight = parseFloat(lineHeight) || parseFloat(fontSize) * 1.12;
+      behindLetter = new Path2D();
+      behindLetter.rect(-1, -1, width + 2, height + 2);
+      element.textContent.split("\n").forEach((row, index) => {
+        for (const run of row.matchAll(/\S+/g)) {
+          behindLetter.rect(left + run.index * advance, top + index * rowHeight,
+            run[0].length * advance, rowHeight);
+        }
+      });
 
-      const left = size * .58, top = size * .66;
-      const right = width - left, bottom = height - top;
-      const radius = Math.min(19, (right - left) / 4, (bottom - top) / 4);
-      straight = right - left - 2 * radius;
-      const side = bottom - top - 2 * radius;
-      const turn = radius * quarter;
+      buildSpine(letter, left, top);
+    }
 
-      // Each corner uses a quarter circle. The straight runs never cross the wordmark.
-      path = [
-        [left + radius, top, straight, 0, 0],
-        [right - radius, top + radius, turn, -quarter, radius],
-        [right, top + radius, side, quarter, 0],
-        [right - radius, bottom - radius, turn, 0, radius],
-        [right - radius, bottom, straight, 2 * quarter, 0],
-        [left + radius, bottom - radius, turn, quarter, radius],
-        [left, bottom - radius, side, 3 * quarter, 0],
-        [left + radius, top + radius, turn, 2 * quarter, radius]
-      ];
-      length = 2 * (straight + side) + 4 * turn;
+    function mark(character, x, y, size, light) {
+      context.font = size + monospaced;
+      context.globalAlpha = light;
+      context.fillText(character, x, y);
+    }
+
+    function limb(startX, startY, endX, endY, size, ink, stippled = false) {
+      context.save();
+      context.translate(startX, startY);
+      context.rotate(Math.atan2(endY - startY, endX - startX));
+      const length = Math.hypot(endX - startX, endY - startY);
+      const count = Math.max(1, Math.ceil(length / (size * .60)));
+      const step = length / count;
+      const character = stippled ? ":" : "-";
+      context.font = size + monospaced;
+      context.globalAlpha = ink;
+      for (let i = 0; i < count; i++) context.fillText(character, step * (i + .5), 0);
+      context.restore();
+    }
+
+    function drawSegment({ x, y, angle, depth, size, span, index }, time) {
+      context.save();
+      context.translate(x, y);
+      context.rotate(angle);
+      const light = .75 + depth * .27;
+      const head = index === segmentCount;
+      const wave = Math.sin(time * .0066 - index * .57);
+      const twitch = Math.sin(time * .012 + index * 1.4) * .048 + wave * .090;
+
+      for (const side of [-1, 1]) {
+        if (head) {
+          const bend = Math.sin(time * .006 + side * .94) * .19
+            + Math.sin(time * .014 + side * 2.1) * .066;
+          const root = side * size * .24;
+          const joint = side * size * (.51 + bend);
+          const tip = side * size * (.96 + bend * 1.8);
+          limb(size * .24, root, size * 1.16, joint, size * .33, light * .90);
+          limb(size * 1.16, joint, size * 1.92, tip, size * .27, light * .76, true);
+          limb(size * 1.92, tip, size * 2.26, tip * 1.27, size * .22, light * .58, true);
+          mark("'", size * .44, side * size * .39, size * .36, light * .83);
+          continue;
+        }
+
+        const reach = .88 + .25 * Math.sin(index / segmentCount * Math.PI) + (index === 0 ? .28 : 0);
+        const root = side * size * .44;
+        const knee = side * size * (reach + side * twitch);
+        const foot = side * size * (reach + .29 + side * twitch * 1.8);
+        const back = size * (index === 0 ? -.97 : -.71);
+        limb(size * .03, root, -size * .21, knee, size * .34, light * .68);
+        mark(":", -size * .21, knee, size * .29, light * .76);
+        limb(-size * .21, knee, back, foot, size * .29, light * .64);
+        mark(".", back - size * .12, foot, size * .30, light * .65);
+      }
+
+      // A small neck between bands keeps the armor continuous around the curve.
+      if (index > 0) limb(-span * .74, 0, .11 * size, 0, size * .41, light * .59);
+      context.rotate(quarter);
+      mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .20, size * .34, light * .91);
+      mark(head ? ":[%@#]:" : bodyInk[index % bodyInk.length], 0, 0,
+        size * (head ? .40 : .36), light);
+      mark(head ? ":;%@%;:" : ".;=**=:.", 0, size * .20, size * .31, light * .77);
+      context.restore();
     }
 
     function draw(time) {
-      if (!length) return;
       context.clearRect(0, 0, width, height);
-      const head = straight * .6 + time * (.029 + size * .00175);
+      context.save();
+      if (behindLetter) context.clip(behindLetter, "evenodd");
+      for (const segment of spine) {
+        if (segment.depth < 0) drawSegment(segment, time);
+      }
+      context.restore();
 
-      for (let index = body.length - 1; index >= 0; index--) {
-        let distance = ((head - index * size * .69) % length + length) % length;
-        for (const [x, y, run, start, radius] of path) {
-          if (distance >= run) {
-            distance -= run;
-            continue;
-          }
-
-          const angle = radius ? start + distance / radius : start;
-          const reach = radius || distance;
-          context.save();
-          context.translate(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
-          context.rotate(radius ? angle + quarter : angle);
-          context.globalAlpha = index === 0 ? .87 : .67 - index * .02;
-          context.fillText(body[index], 0, 0);
-
-          const stride = Math.sin(time * .019 - index * .92);
-          context.globalAlpha *= .72;
-          if (index === 0) {
-            context.fillText("/", size * .63, -size * .30);
-            context.fillText("\\", size * .63, size * .30);
-          } else if (index < body.length - 2) {
-            const step = stride * size * .19;
-            context.fillText(stride > 0 ? "/" : "\\", step, -size * .52);
-            context.fillText(stride > 0 ? "\\" : "/", -step, size * .52);
-          }
-          context.restore();
-          break;
-        }
+      for (const segment of spine) {
+        if (segment.depth >= 0) drawSegment(segment, time);
       }
     }
 
@@ -298,9 +412,10 @@
     const delta = lastFrame ? Math.min(100, now - lastFrame) : 0;
     elapsed += delta;
     lastFrame = now;
-    const follow = 1 - Math.exp(-delta / 235);
-    pitch += (pointerY - pitch) * follow;
-    yaw += (pointerX - yaw) * follow;
+    const follow = 1 - Math.exp(-delta / 185);
+    const [aimX, aimY] = gazeTarget();
+    pitch += (aimY - pitch) * follow;
+    yaw += (aimX - yaw) * follow;
     if (artVisible) draw();
     if (crawlerVisible) centipede?.draw(elapsed);
   }
@@ -318,6 +433,8 @@
     const bounds = canvas.getBoundingClientRect();
     width = bounds.width;
     height = bounds.height;
+    artCenterX = bounds.left + scrollX + width / 2;
+    artCenterY = bounds.top + scrollY + height * .49;
     cell = Math.max(4.4, Math.min(8.8, width / 113));
     rowHeight = cell * 1.36;
     columns = Math.floor(width / cell);
@@ -365,15 +482,42 @@
     paused = !paused;
     playback();
   });
-  canvas.addEventListener("pointermove", event => {
-    if (event.pointerType !== "mouse") return;
-    const bounds = canvas.getBoundingClientRect();
-    pointerX = (event.clientX - bounds.left - width / 2) / width * .70;
-    pointerY = (event.clientY - bounds.top - height / 2) / height * (study === "eye" ? .55 : -.55);
-  });
-  canvas.addEventListener("pointerleave", () => {
-    pointerX = pointerY = 0;
-  });
+  function gazeTarget() {
+    if (!pointer) return [0, 0];
+
+    const centerX = artCenterX - scrollX;
+    const centerY = artCenterY - scrollY;
+    const dx = pointer.x - centerX;
+    const dy = pointer.y - centerY;
+
+    if (study === "fold") {
+      if (Math.abs(dx) > width / 2 || Math.abs(dy) > height / 2) return [0, 0];
+      return [dx / width * .70, -dy / height * .55];
+    }
+
+    const scaleToEdge = (delta, before, after) => Math.max(-1, Math.min(1,
+      delta / Math.max(96, delta < 0 ? before : after)
+    ));
+    return [
+      .44 * scaleToEdge(dx, centerX, innerWidth - centerX),
+      .33 * scaleToEdge(dy, centerY, innerHeight - centerY)
+    ];
+  }
+
+  function rememberPointer(event) {
+    pointer = { x: event.clientX, y: event.clientY };
+  }
+
+  function forgetPointer() {
+    pointer = undefined;
+  }
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "touch") rememberPointer(event);
+  }, { passive: true });
+  window.addEventListener("pointerdown", rememberPointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", forgetPointer);
+  window.addEventListener("blur", forgetPointer);
   motion.addEventListener("change", playback);
   document.addEventListener("visibilitychange", playback);
   new ResizeObserver(resize).observe(canvas);

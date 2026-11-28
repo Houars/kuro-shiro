@@ -133,17 +133,18 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 .title-line + .title-line { margin-top: .17em; animation-delay: 65ms; }
 
 .suffix-stage {
-  --crawl-inline: .9rem;
-  --crawl-block: 1.2rem;
+  --coil-left: .75rem;
+  --coil-right: clamp(1.8rem, 4.1vw, 4rem);
+  --coil-block: clamp(1.75rem, 2.7vw, 2.65rem);
   position: relative;
   flex: none;
 }
 
 #centipede {
   position: absolute;
-  inset: calc(-1 * var(--crawl-block)) calc(-1 * var(--crawl-inline));
-  width: calc(100% + 2 * var(--crawl-inline));
-  height: calc(100% + 2 * var(--crawl-block));
+  inset: calc(-1 * var(--coil-block)) auto auto calc(-1 * var(--coil-left));
+  width: calc(100% + var(--coil-left) + var(--coil-right));
+  height: calc(100% + 2 * var(--coil-block));
   pointer-events: none;
   mix-blend-mode: difference;
 }
@@ -490,7 +491,7 @@ h2, .credits h1 {
   .masthead { height: 3.6rem; }
   .hero { min-height: calc(100svh - 3.6rem); }
   .eyebrow { margin-bottom: .9rem; }
-  .intro { margin-top: 1.2rem; font-size: .77rem; }
+  .intro { margin-top: 1.75rem; font-size: .77rem; }
   .downloads { margin-top: .6rem; }
   .icon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .icon-label { font-size: .64rem; }
