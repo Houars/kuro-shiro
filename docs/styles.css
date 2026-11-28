@@ -122,7 +122,7 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 }
 
 [data-pack="shiro"] #hero-dust { filter: invert(1); }
-.hero-copy { padding-block: 2rem; }
+.hero-copy { position: relative; padding-block: 2rem; }
 .eyebrow { margin-bottom: clamp(1rem, 3vw, 2.2rem); }
 .eyebrow span { color: var(--ink); }
 
@@ -145,21 +145,22 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 
 .title-line + .title-line { margin-top: .17em; animation-delay: 65ms; }
 
-.suffix-stage {
-  --coil-left: clamp(1rem, 1.9vw, 1.75rem);
-  --coil-right: clamp(1.8rem, 4.1vw, 4rem);
-  --coil-block: clamp(1.75rem, 2.7vw, 2.65rem);
-  position: relative;
-  flex: none;
-}
+.suffix-stage { flex: none; }
 
 #centipede {
   position: absolute;
-  inset: calc(-1 * var(--coil-block)) auto auto calc(-1 * var(--coil-left));
-  width: calc(100% + var(--coil-left) + var(--coil-right));
-  height: calc(100% + 2 * var(--coil-block));
+  inset: 0 -.65rem;
+  z-index: 1;
+  width: calc(100% + 1.3rem);
+  height: 100%;
   pointer-events: none;
   mix-blend-mode: difference;
+}
+
+/* The coil threads across the ASCII letters, under the rest of the type. */
+.hero-copy :is(.title-prefixes, .eyebrow, .intro, .downloads) {
+  position: relative;
+  z-index: 2;
 }
 
 .title-suffix {

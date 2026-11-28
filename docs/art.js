@@ -236,23 +236,27 @@
     if (!context) return null;
 
     const quarter = Math.PI / 2;
-    // The tail crosses the r once, returns beneath its stem, and sweeps
-    // toward the o in one arc. Negative depth passes behind the letter ink.
+    // The sketch gives the tail its long sweep up from the downloads, around
+    // the outside of r, and down through the gap into the existing o coil.
     const coil = [
-      [.239, .249, .10], [.189, .307, .27], [.154, .391, .43], [.146, .479, .58],
-      [.112, .549, .68], [.058, .576, .72], [.013, .608, .43], [.002, .657, .04],
-      [.024, .705, -.53], [.084, .735, -.70], [.168, .761, -.49], [.273, .803, -.27],
-      [.386, .858, -.08], [.499, .925, .12], [.614, .988, .29], [.725, 1.026, .38],
-      [.828, 1.025, .37], [.918, .978, .25], [.988, .899, .02], [1.035, .773, -.35],
-      [1.023, .646, -.66], [.950, .563, -.75], [.852, .566, -.48],
-      [.790, .529, -.11], [.761, .411, .36], [.782, .239, .65],
+      [-.086, 1.626, -.21], [-.075, 1.545, -.14], [-.043, 1.445, -.06],
+      [.020, 1.349, .13], [.113, 1.233, .29], [.206, 1.095, .43],
+      [.241, 1.011, .60], [.242, .937, .65], [.218, .834, .60],
+      [.165, .731, .48], [.087, .633, -.04], [-.014, .527, -.53],
+      [-.101, .363, -.32], [-.140, .203, -.13], [-.132, .109, .10],
+      [-.087, .023, .25], [-.006, -.002, .38], [.098, .047, .61],
+      [.203, .199, .67], [.291, .358, .40], [.366, .517, .24],
+      [.436, .677, .18], [.511, .839, .22], [.557, .918, .25],
+      [.614, .988, .29], [.725, 1.026, .38], [.828, 1.025, .37], [.918, .978, .25],
+      [.988, .899, .02], [1.035, .773, -.35], [1.023, .646, -.66], [.950, .563, -.75],
+      [.852, .566, -.48], [.790, .529, -.11], [.761, .411, .36], [.782, .239, .65],
       [.855, .085, .80], [.939, .048, .82], [1.009, .116, .71]
     ];
     const spine = [];
     const joints = [[], []];
-    const segmentCount = 35;
+    const segmentCount = 61;
     const monospaced = 'px "JetBrains Mono", monospace';
-    const bodyInk = [".:=#@#=;.", ".:=#%#=;."];
+    const bodyInk = [".;=#%@#=:.", ".:=#@%#+;."];
     let width, height, behindLetter;
 
     function spline(a, b, c, d, t) {
@@ -283,8 +287,8 @@
         const from = curve[cursor - 1], to = curve[cursor];
         const mix = (distance - from.length) / (to.length - from.length);
         const depth = from.z + (to.z - from.z) * mix;
-        const taper = .40 + .60 * Math.pow(i / segmentCount, .84);
-        const size = Math.max(8.4, letter.height * .088) * taper * (1 + depth * .19);
+        const taper = .34 + .66 * Math.pow(i / segmentCount, .78);
+        const size = Math.max(8.6, letter.height * .091) * taper * (1 + depth * .19);
         spine.push({
           x: from.x + (to.x - from.x) * mix,
           y: from.y + (to.y - from.y) * mix,
@@ -320,7 +324,7 @@
 
     function resize() {
       const bounds = track.getBoundingClientRect();
-      const element = track.previousElementSibling;
+      const element = track.parentElement.querySelector(".title-suffix");
       const letter = element.getBoundingClientRect();
       const { fontSize, lineHeight } = getComputedStyle(element);
       width = bounds.width;
@@ -335,13 +339,7 @@
 
       // A stroke on the back of the loop disappears behind the occupied
       // character cells. Blank space, including the counter, stays open.
-      const stage = track.parentElement.getBoundingClientRect();
-      const prefix = track.parentElement.previousElementSibling.getBoundingClientRect();
-      const safeLeft = Math.max(0, prefix.right - bounds.left + 4);
-      context.beginPath();
-      context.rect(safeLeft, 0, Math.max(0, width - safeLeft), height);
-      context.clip();
-
+      const stage = element.parentElement.getBoundingClientRect();
       const left = stage.left - bounds.left;
       const top = stage.top - bounds.top;
       const advance = letter.width / Math.max(...element.textContent.split("\n").map(row => row.length));
@@ -382,9 +380,9 @@
       context.save();
       context.translate(x, y);
       context.rotate(angle);
-      const light = .72 + depth * .25;
       const head = index === segmentCount;
       const progress = index / segmentCount;
+      const light = (.76 + depth * .24) * Math.min(1, .53 + progress * 2.3);
       const wave = Math.sin(time * .0066 - index * .57);
       const twitch = Math.sin(time * .012 + index * 1.4) * .042 + wave * .075;
       const reach = .67 + .23 * Math.sin(progress * Math.PI) + .14 * progress + (index === 0 ? .16 : 0);
@@ -405,19 +403,22 @@
 
         const root = side * size * .44;
         const knee = side * size * (reach + side * twitch);
-        const foot = side * size * (reach + .24 + side * twitch * 1.65);
-        const back = size * (index === 0 ? -.86 : -.65);
-        limb(size * .03, root, -size * .21, knee, size * .34, light * .68);
-        mark(":", -size * .21, knee, size * .27, light * .65);
-        limb(-size * .21, knee, back, foot, size * .29, light * .64);
-        mark(".", back - size * .12, foot, size * .30, light * .65);
+        const foot = side * size * (reach + .23 + side * twitch * 1.63);
+        const tip = foot - side * size * .055 + side * size * twitch * .56;
+        const back = size * (index === 0 ? -.87 : -.65);
+        mark(":", size * .051, root, size * .25, light * .86);
+        limb(size * .02, root, -size * .18, knee, size * .30, light * .73);
+        mark("+", -size * .18, knee, size * .23, light * .72);
+        limb(-size * .18, knee, back, foot, size * .25, light * .67);
+        limb(back, foot, back - size * .21, tip, size * .22, light * .58, true);
       }
 
       context.rotate(quarter);
-      mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .20, size * .31, light * .82);
+      mark(head ? ".=%%=." : ".-+##+-.", 0, -size * .19, size * .31, light * .83);
       mark(head ? ":[%@#]:" : bodyInk[index % bodyInk.length], 0, 0,
-        size * (head ? .40 : .36), light);
-      mark(head ? ":;%@%;:" : ".;=**=:.", 0, size * .20, size * .31, light * .77);
+        size * (head ? .40 : .33), light);
+      mark(head ? ":;%@%;:" : ".;=**=:.", 0, size * .19, size * .30, light * .74);
+      if (!head) mark(".:--:.", 0, size * .31, size * .25, light * .55);
       context.restore();
     }
 
