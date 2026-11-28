@@ -11,9 +11,9 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7">
-  <script src="art.js?v=7" defer></script>
-  <script src="site.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script src="art.js?v=8" defer></script>
+  <script src="site.js?v=8" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
@@ -29,6 +29,7 @@
 
   <main id="main" tabindex="-1">
     <section class="hero frame" aria-labelledby="title">
+      <canvas id="hero-dust" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <p class="technical eyebrow"><span aria-hidden="true">[</span> samsung one ui <span aria-hidden="true">]</span></p>
         <h1 id="title">
@@ -100,23 +101,6 @@
         <h2 id="gallery-title">icon index<span>.</span></h2>
         <p>same shapes. two sides.</p>
       </div>
-      <figure class="specimen-study" aria-label="interactive icon studies" data-reveal>
-        <div class="specimen-output">
-          <pre id="ascii-icon" aria-hidden="true"></pre>
-          <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph"></span></div>
-        </div>
-        <figcaption>
-          <span class="technical" id="specimen-name" aria-live="polite">reddit</span>
-          <div class="specimens" role="group" aria-label="featured icons">
-            <button class="tile specimen" type="button" aria-label="reddit" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
-            <button class="tile specimen" type="button" aria-label="gmail" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
-            <button class="tile specimen" type="button" aria-label="spotify" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
-            <button class="tile specimen" type="button" aria-label="discord" aria-pressed="false" style="--glyph: url('assets/icons/41bade45ee0e.webp')"><span class="glyph" aria-hidden="true"></span></button>
-            <button class="tile specimen" type="button" aria-label="chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
-            <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          </div>
-        </figcaption>
-      </figure>
       <div class="gallery-controls">
         <label class="search">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
@@ -128,6 +112,23 @@
           <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
         </div>
       </div>
+      <figure class="specimen-study" aria-label="icon preview" data-reveal>
+        <div class="specimen-output">
+          <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph"></span></div>
+          <div class="specimen-caption">
+            <span class="technical">preview</span>
+            <strong id="specimen-name" aria-live="polite">reddit</strong>
+          </div>
+        </div>
+        <div class="specimens" role="group" aria-label="featured icons">
+          <button class="tile specimen" type="button" aria-label="reddit" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          <button class="tile specimen" type="button" aria-label="gmail" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          <button class="tile specimen" type="button" aria-label="spotify" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          <button class="tile specimen" type="button" aria-label="discord" aria-pressed="false" style="--glyph: url('assets/icons/41bade45ee0e.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          <button class="tile specimen" type="button" aria-label="chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
+        </div>
+      </figure>
       <p id="gallery-message" class="technical gallery-message" role="status"></p>
       <ul id="icon-grid" class="icon-grid" aria-label="app icons"></ul>
       <button id="more-icons" class="more" type="button" hidden>load more</button>

@@ -10,6 +10,8 @@
   const artButtons = [...artSwitch.querySelectorAll("button")];
   const crawlerCanvas = document.querySelector("#centipede");
   const centipede = crawlerCanvas ? makeCentipede(crawlerCanvas) : null;
+  const dustCanvas = document.querySelector("#hero-dust");
+  const dust = dustCanvas ? makeDust(dustCanvas) : null;
   let study = "eye";
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const alphabet = ".:-=+*#%@";
@@ -62,6 +64,7 @@
   let frame = 0;
   let artVisible = true;
   let crawlerVisible = Boolean(centipede);
+  let dustVisible = Boolean(dust);
   let paused = false;
 
   function traceEye() {
@@ -233,16 +236,19 @@
     if (!context) return null;
 
     const quarter = Math.PI / 2;
-    // The centerline is written relative to the ASCII letter. Negative depth
-    // runs behind its ink, with the turn visible inside the counter of the o.
+    // Negative depth runs behind the ink. The tail curls around the r's
+    // stem before joining the turn through the counter of the o.
     const coil = [
-      [.57, .96, .18], [.67, 1.072, .30], [.83, 1.109, .32], [.990, .995, .01],
-      [1.048, .786, -.44], [1.034, .607, -.76], [.951, .536, -.72],
+      [.225, .244, .10], [.166, .344, .33], [.166, .518, .52], [.130, .631, .71],
+      [.064, .660, .74], [-.015, .694, .31], [-.011, .804, -.36],
+      [.075, .859, -.69], [.197, .864, -.36], [.325, .940, -.08],
+      [.471, 1.032, .14], [.57, .96, .18], [.67, 1.072, .30], [.83, 1.109, .32],
+      [.990, .995, .01], [1.048, .786, -.44], [1.034, .607, -.76], [.951, .536, -.72],
       [.852, .577, -.43], [.789, .540, -.05], [.765, .385, .40],
       [.780, .216, .66], [.855, .075, .79], [.944, .049, .82], [1.012, .124, .72]
     ];
     const spine = [];
-    const segmentCount = 23;
+    const segmentCount = 39;
     const monospaced = 'px "JetBrains Mono", monospace';
     const bodyInk = [":+#@@#;:", ";=%@@#;.", ".+#@@%=:"];
     let width, height, behindLetter;
@@ -275,7 +281,7 @@
         const from = curve[cursor - 1], to = curve[cursor];
         const mix = (distance - from.length) / (to.length - from.length);
         const depth = from.z + (to.z - from.z) * mix;
-        const taper = Math.min(1, .63 + i * .115);
+        const taper = Math.min(1, .48 + i * .027);
         const size = Math.max(8.4, letter.height * .092) * taper * (1 + depth * .22);
         spine.push({
           x: from.x + (to.x - from.x) * mix,
@@ -406,6 +412,46 @@
     return { resize, draw };
   }
 
+  function makeDust(field) {
+    const context = field.getContext("2d");
+    if (!context) return null;
+
+    let width, height, count;
+    let lastPaint = -Infinity;
+    let seed = 727;
+    function next() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    const flecks = Array.from({ length: 24 }, () => [next(), next(), next(), next()]);
+
+    function resize() {
+      width = field.clientWidth;
+      height = field.clientHeight;
+      field.width = width;
+      field.height = height;
+      count = width < 620 ? 12 : flecks.length;
+      context.fillStyle = "#fff";
+      lastPaint = -Infinity;
+    }
+
+    function draw(time) {
+      if (time - lastPaint < 65) return;
+      lastPaint = time;
+      context.clearRect(0, 0, width, height);
+      for (let index = 0; index < count; index++) {
+        const [u, v, pace, glow] = flecks[index];
+        const x = Math.round((.035 + .93 * u) * width + 10 * Math.sin(time * .00018 + pace * 6.28));
+        const y = Math.round((v * height + time * (.0018 + pace * .0038)) % height);
+        const edge = Math.min(1, y / 26, (height - y) / 26);
+        context.globalAlpha = edge * (.16 + glow * .21) * (.83 + .17 * Math.sin(time * .00095 + v * 8));
+        context.fillRect(x, y, index % 5 === 0 ? 2 : 1, index % 5 === 0 ? 2 : 1);
+      }
+    }
+
+    return { resize, draw };
+  }
+
   function tick(now) {
     frame = requestAnimationFrame(tick);
     if (lastFrame && now - lastFrame < 32) return;
@@ -418,12 +464,13 @@
     yaw += (aimX - yaw) * follow;
     if (artVisible) draw();
     if (crawlerVisible) centipede?.draw(elapsed);
+    if (dustVisible) dust?.draw(elapsed);
   }
 
   function playback() {
     cancelAnimationFrame(frame);
     lastFrame = 0;
-    const stopped = motion.matches || paused || (!artVisible && !crawlerVisible) || document.hidden;
+    const stopped = motion.matches || paused || (!artVisible && !crawlerVisible && !dustVisible) || document.hidden;
     if (!stopped) frame = requestAnimationFrame(tick);
     control.hidden = motion.matches;
     control.textContent = paused ? "play art" : "pause art";
@@ -525,24 +572,33 @@
     const onScreen = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.target === canvas) artVisible = entry.isIntersecting;
-        else crawlerVisible = entry.isIntersecting;
+        else if (entry.target === crawlerCanvas) crawlerVisible = entry.isIntersecting;
+        else dustVisible = entry.isIntersecting;
       }
       playback();
     });
     onScreen.observe(canvas);
     if (centipede) onScreen.observe(crawlerCanvas);
+    if (dust) onScreen.observe(dustCanvas);
   }
   function resizeCrawler() {
     centipede?.resize();
     centipede?.draw(elapsed);
   }
 
-  if (crawlerCanvas) new ResizeObserver(resizeCrawler).observe(crawlerCanvas);
+  function resizeDust() {
+    dust?.resize();
+    dust?.draw(elapsed);
+  }
+
+  if (centipede) new ResizeObserver(resizeCrawler).observe(crawlerCanvas);
+  if (dust) new ResizeObserver(resizeDust).observe(dustCanvas);
   document.fonts.ready.then(() => {
     resize();
     resizeCrawler();
   });
   resize();
   resizeCrawler();
+  resizeDust();
   playback();
 })();

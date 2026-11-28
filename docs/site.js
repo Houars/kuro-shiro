@@ -83,7 +83,6 @@ for (const button of packButtons) {
   });
 }
 
-const alphabet = ".:+*#%@";
 const scrambleLetters = "._/-+*#";
 
 function resolveCharacters(nodes) {
@@ -114,87 +113,28 @@ if ("IntersectionObserver" in window && !motion.matches) {
 }
 
 const specimens = [...document.querySelectorAll(".specimen")];
+const preview = document.querySelector(".specimen-study");
+const suggestions = preview.querySelector(".specimens");
 const specimenName = document.querySelector("#specimen-name");
-const featured = document.querySelector(".featured");
-const asciiIcon = document.querySelector("#ascii-icon");
-const sample = document.createElement("canvas");
-const sampleContext = sample.getContext("2d", { willReadFrequently: true });
-sample.width = 30;
-sample.height = 17;
-let iconRevision = 0;
+const featured = preview.querySelector(".featured");
+let selectedSpecimen = specimens[0];
 
-async function studyIcon(mask, animate) {
-  const revision = ++iconRevision;
-  if (!sampleContext) return;
-  const image = new Image();
-  image.src = mask.slice(5, -2);
-
-  try {
-    await image.decode();
-  } catch {
-    if (revision === iconRevision) asciiIcon.textContent = "";
-    return;
-  }
-
-  if (revision !== iconRevision) return;
-  const { width, height } = sample;
-  const stretch = 1.67;
-  const scale = Math.min((width - 2) / image.width, (height - 1) * stretch / image.height);
-  const w = image.width * scale;
-  const h = image.height * scale / stretch;
-
-  // The released artwork is an alpha mask. Sample it without adding a matte.
-  sampleContext.clearRect(0, 0, width, height);
-  sampleContext.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-  const rgba = sampleContext.getImageData(0, 0, width, height).data;
-  const characters = Array.from({ length: width * height }, (_, i) => {
-    const coverage = rgba[4 * i + 3];
-    const threshold = (i % 3) * 8;
-    return coverage < 22 + threshold ? " " : alphabet[Math.min(6, Math.floor(coverage / 38))];
-  });
-
-  function print(progress) {
-    const lines = [];
-    for (let row = 0; row < height; row++) {
-      let line = "";
-      for (let column = 0; column < width; column++) {
-        const char = characters[row * width + column];
-        const delay = (column + row * .55) / (width + height * .55);
-        line += char === " " || delay <= progress ? char :
-          scrambleLetters[(column * 11 + row * 7 + Math.floor(progress * 22)) % scrambleLetters.length];
-      }
-      lines.push(line);
-    }
-    asciiIcon.textContent = lines.join("\n");
-  }
-
-  if (!animate || motion.matches) {
-    print(1);
-    return;
-  }
-
-  const start = performance.now();
-  function reveal(now) {
-    if (revision !== iconRevision) return;
-    const progress = motion.matches ? 1 : Math.min((now - start) / 310, 1);
-    print(progress);
-    if (progress < 1) requestAnimationFrame(reveal);
-  }
-  requestAnimationFrame(reveal);
+function showPreview(name, mask) {
+  featured.style.setProperty("--glyph", mask);
+  if (specimenName.textContent !== name) specimenName.textContent = name;
 }
 
-function selectSpecimen(specimen, animate = true) {
-  for (const option of specimens) option.setAttribute("aria-pressed", String(option === specimen));
-  const mask = specimen.style.getPropertyValue("--glyph").trim();
-  featured.style.setProperty("--glyph", mask);
-  specimenName.textContent = specimen.getAttribute("aria-label");
-  studyIcon(mask, animate);
+function showSelectedSpecimen() {
+  showPreview(selectedSpecimen.getAttribute("aria-label"), selectedSpecimen.style.getPropertyValue("--glyph"));
 }
 
 for (const specimen of specimens) {
-  specimen.addEventListener("click", () => selectSpecimen(specimen));
+  specimen.addEventListener("click", () => {
+    selectedSpecimen = specimen;
+    for (const option of specimens) option.setAttribute("aria-pressed", String(option === specimen));
+    showSelectedSpecimen();
+  });
 }
-selectSpecimen(specimens[0], false);
 
 const fishTrigger = document.querySelector(".fish-trigger");
 const fish = document.querySelector("#fish");
@@ -239,9 +179,13 @@ const lazyGlyphs = "IntersectionObserver" in window
     }, { rootMargin: "170px" })
   : null;
 
+function iconMask(icon) {
+  const url = new URL("assets/icons/" + icon + ".webp", document.baseURI);
+  return 'url("' + url.href + '")';
+}
+
 function showGlyph(glyph) {
-  const url = new URL("assets/icons/" + glyph.dataset.icon + ".webp", document.baseURI);
-  glyph.style.setProperty("--glyph", 'url("' + url.href + '")');
+  glyph.style.setProperty("--glyph", iconMask(glyph.dataset.icon));
 }
 
 function normalize(text) {
@@ -316,6 +260,11 @@ async function startGallery() {
     function filter() {
       const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
       results = apps.filter(app => terms.every(term => app.search.includes(term)));
+      preview.hidden = results.length === 0;
+      suggestions.hidden = terms.length > 0;
+      if (!terms.length) showSelectedSpecimen();
+      else if (results[0]) showPreview(results[0].label, iconMask(results[0].icon));
+
       shown = 0;
       lazyGlyphs?.disconnect();
       grid.replaceChildren();
