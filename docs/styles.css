@@ -116,7 +116,7 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 .hero h1 {
   display: flex;
   align-items: center;
-  gap: clamp(.55rem, 1.65vw, 1.75rem);
+  gap: clamp(1.15rem, 2vw, 1.75rem);
   font: 400 clamp(2.5rem, 5.5vw, 7rem)/.92 var(--mono);
   letter-spacing: -.10em;
   margin-left: -.05em;
@@ -132,9 +132,24 @@ main:focus, :is(#top, #gallery, #install):focus { outline: none; }
 
 .title-line + .title-line { margin-top: .17em; animation-delay: 65ms; }
 
+.suffix-stage {
+  --crawl-inline: .9rem;
+  --crawl-block: 1.2rem;
+  position: relative;
+  flex: none;
+}
+
+#centipede {
+  position: absolute;
+  inset: calc(-1 * var(--crawl-block)) calc(-1 * var(--crawl-inline));
+  width: calc(100% + 2 * var(--crawl-inline));
+  height: calc(100% + 2 * var(--crawl-block));
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
 .title-suffix {
   display: block;
-  flex: none;
   color: var(--ink);
   font: 400 clamp(4.1px, .655vw, 11.8px)/1.12 var(--mono);
   letter-spacing: 0;

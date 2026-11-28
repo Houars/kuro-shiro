@@ -8,6 +8,8 @@
   const artName = artwork.querySelector("[data-art-name]");
   const artSwitch = artwork.querySelector(".art-switch");
   const artButtons = [...artSwitch.querySelectorAll("button")];
+  const crawlerCanvas = document.querySelector("#centipede");
+  const centipede = crawlerCanvas ? makeCentipede(crawlerCanvas) : null;
   let study = "eye";
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const alphabet = ".:-=+*#%@";
@@ -58,7 +60,8 @@
   let elapsed = 0;
   let lastFrame = 0;
   let frame = 0;
-  let visible = true;
+  let artVisible = true;
+  let crawlerVisible = Boolean(centipede);
   let paused = false;
 
   function traceEye() {
@@ -200,6 +203,95 @@
     }
   }
 
+  function makeCentipede(track) {
+    const context = track.getContext("2d");
+    if (!context) return null;
+
+    const quarter = Math.PI / 2;
+    const body = "@ooooooooooo+:";
+    let width, height, size, path, length, straight;
+
+    function resize() {
+      const bounds = track.getBoundingClientRect();
+      width = bounds.width;
+      height = bounds.height;
+      size = Math.min(11, Math.max(8, height * .05));
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      track.width = Math.round(width * dpr);
+      track.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.font = size + 'px "JetBrains Mono", monospace';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#fff";
+
+      const title = track.parentElement.getBoundingClientRect();
+      context.beginPath();
+      context.rect(0, 0, width, height);
+      context.rect(title.left - bounds.left, title.top - bounds.top, title.width, title.height);
+      context.clip("evenodd");
+
+      const left = size * .58, top = size * .66;
+      const right = width - left, bottom = height - top;
+      const radius = Math.min(19, (right - left) / 4, (bottom - top) / 4);
+      straight = right - left - 2 * radius;
+      const side = bottom - top - 2 * radius;
+      const turn = radius * quarter;
+
+      // Each corner uses a quarter circle. The straight runs never cross the wordmark.
+      path = [
+        [left + radius, top, straight, 0, 0],
+        [right - radius, top + radius, turn, -quarter, radius],
+        [right, top + radius, side, quarter, 0],
+        [right - radius, bottom - radius, turn, 0, radius],
+        [right - radius, bottom, straight, 2 * quarter, 0],
+        [left + radius, bottom - radius, turn, quarter, radius],
+        [left, bottom - radius, side, 3 * quarter, 0],
+        [left + radius, top + radius, turn, 2 * quarter, radius]
+      ];
+      length = 2 * (straight + side) + 4 * turn;
+    }
+
+    function draw(time) {
+      if (!length) return;
+      context.clearRect(0, 0, width, height);
+      const head = straight * .6 + time * (.029 + size * .00175);
+
+      for (let index = body.length - 1; index >= 0; index--) {
+        let distance = ((head - index * size * .69) % length + length) % length;
+        for (const [x, y, run, start, radius] of path) {
+          if (distance >= run) {
+            distance -= run;
+            continue;
+          }
+
+          const angle = radius ? start + distance / radius : start;
+          const reach = radius || distance;
+          context.save();
+          context.translate(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
+          context.rotate(radius ? angle + quarter : angle);
+          context.globalAlpha = index === 0 ? .87 : .67 - index * .02;
+          context.fillText(body[index], 0, 0);
+
+          const stride = Math.sin(time * .019 - index * .92);
+          context.globalAlpha *= .72;
+          if (index === 0) {
+            context.fillText("/", size * .63, -size * .30);
+            context.fillText("\\", size * .63, size * .30);
+          } else if (index < body.length - 2) {
+            const step = stride * size * .19;
+            context.fillText(stride > 0 ? "/" : "\\", step, -size * .52);
+            context.fillText(stride > 0 ? "\\" : "/", -step, size * .52);
+          }
+          context.restore();
+          break;
+        }
+      }
+    }
+
+    return { resize, draw };
+  }
+
   function tick(now) {
     frame = requestAnimationFrame(tick);
     if (lastFrame && now - lastFrame < 32) return;
@@ -209,13 +301,14 @@
     const follow = 1 - Math.exp(-delta / 235);
     pitch += (pointerY - pitch) * follow;
     yaw += (pointerX - yaw) * follow;
-    draw();
+    if (artVisible) draw();
+    if (crawlerVisible) centipede?.draw(elapsed);
   }
 
   function playback() {
     cancelAnimationFrame(frame);
     lastFrame = 0;
-    const stopped = motion.matches || paused || !visible || document.hidden;
+    const stopped = motion.matches || paused || (!artVisible && !crawlerVisible) || document.hidden;
     if (!stopped) frame = requestAnimationFrame(tick);
     control.hidden = motion.matches;
     control.textContent = paused ? "play art" : "pause art";
@@ -285,12 +378,27 @@
   document.addEventListener("visibilitychange", playback);
   new ResizeObserver(resize).observe(canvas);
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const onScreen = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === canvas) artVisible = entry.isIntersecting;
+        else crawlerVisible = entry.isIntersecting;
+      }
       playback();
-    }).observe(canvas);
+    });
+    onScreen.observe(canvas);
+    if (centipede) onScreen.observe(crawlerCanvas);
   }
-  document.fonts.ready.then(resize);
+  function resizeCrawler() {
+    centipede?.resize();
+    centipede?.draw(elapsed);
+  }
+
+  if (crawlerCanvas) new ResizeObserver(resizeCrawler).observe(crawlerCanvas);
+  document.fonts.ready.then(() => {
+    resize();
+    resizeCrawler();
+  });
   resize();
+  resizeCrawler();
   playback();
 })();
