@@ -135,14 +135,26 @@ button { cursor: pointer; }
 }
 
 .release-strip .frame {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
+  gap: .4rem;
   min-height: 2.25rem;
 }
 
-.release-strip a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--accent); }
+.release-strip a { display: inline-flex; justify-self: end; align-items: center; min-height: 2.25rem; color: var(--accent); }
+.download-counter { display: inline-flex; align-items: center; gap: .38rem; white-space: nowrap; }
+.download-counter strong {
+  min-width: 2.05rem;
+  padding: .1rem .28rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1.22rem/.94 var(--pixel);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 .status-pixel { display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 1px; vertical-align: .08em; }
 .release-strip .status-pixel { color: var(--accent); margin-inline-end: .3rem; }
 
@@ -628,6 +640,9 @@ kbd { font: inherit; }
 }
 
 @media (max-width: 480px) {
+  .release-strip { font-size: .69rem; }
+  .platform-brand { display: none; }
+  .release-strip a { text-align: right; }
   .masthead-inner { gap: .48rem; }
   .masthead nav { gap: .6rem; }
   .masthead nav a { font-size: .75rem; }
@@ -648,6 +663,7 @@ kbd { font: inherit; }
 }
 
 @media (max-width: 360px) {
+  .release-prefix { display: none; }
   .masthead-inner { gap: .3rem; }
   .masthead nav { gap: .42rem; }
   .masthead nav a { font-size: .7rem; }

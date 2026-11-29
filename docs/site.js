@@ -1,6 +1,48 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const urlParams = new URLSearchParams(location.search);
 
+function setUpDownloadCount() {
+  const count = document.querySelector("#download-count");
+  const downloads = new Set(["kuro.apk", "shiro.apk"]);
+  const endpoint = "https://api.github.com/repos/Houars/kuro-shiro/releases?per_page=100";
+  const refreshInterval = 65_000;
+  let lastRequest = -Infinity;
+  let refreshTimer;
+
+  async function refresh() {
+    const now = performance.now();
+    if (document.hidden || now - lastRequest < refreshInterval) return;
+    lastRequest = now;
+
+    try {
+      let total = 0;
+      let page = endpoint;
+      do {
+        const response = await fetch(page, { credentials: "omit", referrerPolicy: "no-referrer" });
+        if (!response.ok) return;
+        for (const release of await response.json()) {
+          for (const asset of release.assets) {
+            if (downloads.has(asset.name)) total += asset.download_count;
+          }
+        }
+        page = response.headers.get("Link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+      } while (page);
+      if (Number.isSafeInteger(total) && total >= 0) count.textContent = total.toLocaleString();
+    } catch {
+      // Keep the last verified count if the public API cannot be reached.
+    }
+  }
+
+  document.addEventListener("visibilitychange", refresh);
+  for (const link of document.querySelectorAll(".download")) {
+    link.addEventListener("click", () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refresh, refreshInterval);
+    });
+  }
+  refresh();
+}
+
 function setUpCopy(button, status, readText) {
   const fallback = document.getElementById(button.getAttribute("aria-controls"));
   let reset;
@@ -397,3 +439,4 @@ async function startGallery() {
 
 setUpSectionNavigation();
 startGallery();
+setUpDownloadCount();
