@@ -11,15 +11,15 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=16">
-  <script src="compatibility.js?v=15" defer></script>
-  <script src="site.js?v=16" defer></script>
+  <link rel="stylesheet" href="styles.css?v=17">
+  <script src="compatibility.js?v=17" defer></script>
+  <script src="site.js?v=17" defer></script>
   <script src="art.js?v=15" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
   <a class="skip" href="#main">skip to content</a>
-  <div id="top" class="release-strip" tabindex="-1">
+  <div id="top" class="release-strip" role="region" aria-label="release information" tabindex="-1">
     <div class="frame">
       <span><i class="status-pixel" aria-hidden="true"></i> <span class="platform-brand">samsung </span>one ui</span>
       <output class="download-counter" title="kuro + shiro apk downloads across all github releases">
@@ -131,18 +131,19 @@
     </section>
 
     <section id="gallery" class="gallery frame panel" aria-labelledby="gallery-title" tabindex="-1">
-      <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> catalog / icons</span><span>glyphs / .webp</span></div>
+      <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> catalog / icons</span><a id="check-apps" href="#compatibility" data-compatibility-link hidden>check my apps</a></div>
       <div class="panel-body">
         <div class="gallery-toolbar">
           <div class="gallery-heading" data-reveal>
             <h2 id="gallery-title">icon index<span>.</span></h2>
           </div>
           <div class="gallery-controls">
-            <label class="search">
+            <div class="search">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
-              <span class="sr-only">search icons by app or package name</span>
+              <label class="sr-only" for="icon-search">search icons by app or package name</label>
               <input id="icon-search" type="search" placeholder="app or package" maxlength="120" autocomplete="off" spellcheck="false" disabled>
-            </label>
+              <button id="clear-search" type="button" aria-label="clear search" hidden>×</button>
+            </div>
             <div class="pack-switch" role="group" aria-label="gallery pack">
               <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
               <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
@@ -175,8 +176,28 @@
         </div>
         <input id="gallery-link" class="clipboard-fallback" type="text" aria-label="gallery link to copy" readonly hidden>
         <span class="sr-only" id="gallery-copy-status" aria-live="polite"></span>
+        <a id="request-missing-icon" class="control" href="#icon-request" hidden>request this icon</a>
         <ul id="icon-grid" class="icon-grid" aria-label="app icons"></ul>
         <button id="more-icons" class="more" type="button" hidden>load more</button>
+        <dialog id="icon-detail" class="icon-detail" aria-labelledby="icon-detail-title">
+          <div class="icon-detail-content">
+            <form method="dialog" class="icon-detail-close"><button class="control" type="submit" autofocus>close</button></form>
+            <div class="specimen-output">
+              <div class="tile featured" aria-hidden="true"><span class="glyph"></span></div>
+              <div class="specimen-caption">
+                <span class="technical" id="icon-detail-edition"></span>
+                <h3 id="icon-detail-title"></h3>
+                <code class="technical" id="icon-detail-package"></code>
+              </div>
+            </div>
+            <div class="icon-detail-actions">
+              <button id="copy-package" class="copy-control" type="button" aria-controls="icon-detail-copy">copy package <span class="copy-mark" aria-hidden="true">✓</span></button>
+              <button id="copy-icon-link" class="copy-control" type="button" aria-controls="icon-detail-copy">copy icon link <span class="copy-mark" aria-hidden="true">✓</span></button>
+            </div>
+            <input id="icon-detail-copy" class="clipboard-fallback" type="text" aria-label="icon details to copy" readonly hidden>
+            <span class="sr-only" id="icon-detail-status" aria-live="polite"></span>
+          </div>
+        </dialog>
         <details id="icon-request" class="icon-request" tabindex="-1" hidden>
           <summary>request an icon <span aria-hidden="true"></span></summary>
           <form id="icon-request-form" action="https://github.com/Houars/kuro-shiro/issues/new" method="get" target="_blank" rel="noopener">
@@ -193,10 +214,10 @@
             </div>
           </form>
         </details>
-        <details id="compatibility" class="icon-request compatibility" hidden>
+        <details id="compatibility" class="icon-request compatibility" tabindex="-1" hidden>
           <summary>check my apps <span aria-hidden="true"></span></summary>
           <form id="compatibility-form">
-            <label for="app-list">app names, android packages, or play store links</label>
+            <label for="app-list">app names, android packages, or android store links</label>
             <textarea id="app-list" rows="4" maxlength="1600" placeholder="one app per line" required></textarea>
             <button type="submit" class="control">check compatibility</button>
           </form>
@@ -207,37 +228,56 @@
       </div>
     </section>
 
-    <section id="home-screen" class="frame panel showcase" aria-labelledby="showcase-title">
+    <section id="home-screen" class="frame panel showcase" aria-labelledby="showcase-title" tabindex="-1">
       <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> one ui / on device</span><span>galaxy s24 ultra</span></div>
       <div class="panel-body">
         <h2 id="showcase-title">home screen.</h2>
-        <div class="pack-switch showcase-switch" role="group" aria-label="home-screen preview edition">
-          <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
-          <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
-          <button data-select-pack="kuro-noisy" aria-pressed="false" type="button">kuro noisy</button>
-          <button data-select-pack="shiro-noisy" aria-pressed="false" type="button">shiro noisy</button>
-        </div>
-        <div class="showcase-frames">
-          <figure data-showcase-pack="kuro">
-            <img src="assets/showcase/kuro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro icons applied on the Galaxy S24 Ultra home screen">
-          </figure>
-          <figure data-showcase-pack="shiro" hidden>
-            <img src="assets/showcase/shiro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro icons applied on the Galaxy S24 Ultra home screen">
-          </figure>
-          <figure data-showcase-pack="kuro-noisy" hidden>
-            <img src="assets/showcase/kuro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro Noisy icons applied on the Galaxy S24 Ultra home screen">
-          </figure>
-          <figure data-showcase-pack="shiro-noisy" hidden>
-            <img src="assets/showcase/shiro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro Noisy icons applied on the Galaxy S24 Ultra home screen">
-          </figure>
-        </div>
-        <div class="wallpapers">
-          <h3>ascii eye wallpapers</h3>
-          <div class="wallpaper-grid">
-            <a href="assets/wallpapers/kuro.jpg" download><img src="assets/wallpapers/kuro-thumb.webp" width="104" height="224" loading="lazy" decoding="async" alt="">kuro</a>
-            <a href="assets/wallpapers/shiro.jpg" download><img src="assets/wallpapers/shiro-thumb.webp" width="104" height="224" loading="lazy" decoding="async" alt="">shiro</a>
-            <a href="assets/wallpapers/kuro-noisy.jpg" download><img src="assets/wallpapers/kuro-noisy-thumb.webp" width="104" height="224" loading="lazy" decoding="async" alt="">kuro (noisy)</a>
-            <a href="assets/wallpapers/shiro-noisy.jpg" download><img src="assets/wallpapers/shiro-noisy-thumb.webp" width="104" height="224" loading="lazy" decoding="async" alt="">shiro (noisy)</a>
+        <div class="showcase-layout">
+          <div class="showcase-device">
+            <div class="pack-switch showcase-switch" role="group" aria-label="home-screen preview edition">
+              <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+              <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
+              <button data-select-pack="kuro-noisy" aria-pressed="false" type="button">kuro noisy</button>
+              <button data-select-pack="shiro-noisy" aria-pressed="false" type="button">shiro noisy</button>
+            </div>
+            <div class="showcase-frames">
+              <figure data-showcase-pack="kuro">
+                <img src="assets/showcase/kuro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro icons applied on the Galaxy S24 Ultra home screen">
+              </figure>
+              <figure data-showcase-pack="shiro" hidden>
+                <img src="assets/showcase/shiro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro icons applied on the Galaxy S24 Ultra home screen">
+              </figure>
+              <figure data-showcase-pack="kuro-noisy" hidden>
+                <img src="assets/showcase/kuro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro Noisy icons applied on the Galaxy S24 Ultra home screen">
+              </figure>
+              <figure data-showcase-pack="shiro-noisy" hidden>
+                <img src="assets/showcase/shiro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro Noisy icons applied on the Galaxy S24 Ultra home screen">
+              </figure>
+            </div>
+          </div>
+          <div class="wallpapers">
+            <div class="wallpaper-heading">
+              <h3>ascii eye wallpapers</h3>
+              <p class="technical">1440 × 3120 · jpg</p>
+            </div>
+            <div class="wallpaper-grid">
+              <a href="assets/wallpapers/kuro.jpg" download aria-label="download kuro wallpaper">
+                <img src="assets/wallpapers/kuro-thumb.webp" width="122" height="264" loading="lazy" decoding="async" alt="">
+                <span>kuro</span>
+              </a>
+              <a href="assets/wallpapers/shiro.jpg" download aria-label="download shiro wallpaper">
+                <img src="assets/wallpapers/shiro-thumb.webp" width="122" height="264" loading="lazy" decoding="async" alt="">
+                <span>shiro</span>
+              </a>
+              <a href="assets/wallpapers/kuro-noisy.jpg" download aria-label="download kuro noisy wallpaper">
+                <img src="assets/wallpapers/kuro-noisy-thumb.webp" width="122" height="264" loading="lazy" decoding="async" alt="">
+                <span>kuro noisy</span>
+              </a>
+              <a href="assets/wallpapers/shiro-noisy.jpg" download aria-label="download shiro noisy wallpaper">
+                <img src="assets/wallpapers/shiro-noisy-thumb.webp" width="122" height="264" loading="lazy" decoding="async" alt="">
+                <span>shiro noisy</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -250,13 +290,14 @@
           <details>
             <summary>how to install <span aria-hidden="true"></span></summary>
             <ol>
-              <li>download and open either apk. allow installs from that app if android asks.</li>
+              <li>download and open the apk for your edition. allow installs from that app if android asks.</li>
               <li>open good lock → theme park → icon → create new → icon → iconpack.</li>
               <li>pick one of the four editions under third party icon packs. save and apply.</li>
               <li>after an update, reselect the pack, then save and apply it again to pick up new icons.</li>
             </ol>
           </details>
           <div class="project-links">
+            <a href="#compatibility" data-compatibility-link hidden>check app compatibility</a>
             <a id="request-link" href="https://github.com/Houars/kuro-shiro/issues/new?template=missing-icon.md">request an icon</a>
             <a href="credits.html">artwork credits</a>
             <a href="https://github.com/Houars/kuro-shiro">source on github</a>

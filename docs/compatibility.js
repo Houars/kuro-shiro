@@ -7,10 +7,16 @@ function setUpCompatibility(apps, selectedPack) {
   const repository = "https://github.com/Houars/kuro-shiro";
   const packages = new Map(apps.map(app => [normalize(app.packageName), app]));
   const names = new Map();
+  const storeVariants = new Map();
   for (const app of apps) {
     const label = normalize(app.label);
     if (!names.has(label)) names.set(label, []);
     names.get(label).push(app);
+    const baseName = label.match(/^(.+) \((?:galaxy store|google play|f-droid)\)$/)?.[1];
+    if (baseName) {
+      if (!storeVariants.has(baseName)) storeVariants.set(baseName, []);
+      storeVariants.get(baseName).push(app);
+    }
   }
   let requests;
   let attempt = 0;
@@ -20,6 +26,7 @@ function setUpCompatibility(apps, selectedPack) {
       const url = new URL(value);
       if (url.hostname === "play.google.com") value = url.searchParams.get("id") || "";
       else if (url.hostname === "f-droid.org") value = url.pathname.match(/\/packages\/([^/]+)/)?.[1] || "";
+      else if (url.hostname === "galaxystore.samsung.com") value = url.pathname.match(/^\/detail\/([^/]+)\/?$/)?.[1] || "";
     } catch {
       // The checker also accepts package names without a store link.
     }
@@ -37,9 +44,9 @@ function setUpCompatibility(apps, selectedPack) {
         if (!match || issue.pull_request || !/^https:\/\/github\.com\/houars\/kuro-shiro\/issues\/\d+$/i.test(issue.html_url)) continue;
         const body = issue.body || "";
         const appId = body.match(/\*\*android package name[^*]*\*\*\s*([a-z][\w.]+)/i)?.[1] || "";
-        const store = body.match(/https:\/\/play\.google\.com\/store\/apps\/details\?[^\s)]+/i)?.[0] || "";
+        const links = body.match(/https?:\/\/[^\s)>]+/gi) || [];
         issues.push({ ...issue, label: normalize(match[1].trim()),
-          packageId: normalize(packageFrom(appId) || packageFrom(store)) });
+          packageId: normalize(packageFrom(appId) || links.map(packageFrom).find(Boolean) || "") });
       }
       page = response.headers.get("Link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
     }
@@ -76,11 +83,16 @@ function setUpCompatibility(apps, selectedPack) {
     event.preventDefault();
     const now = ++attempt;
     const lines = [...new Set(list.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean))];
+    if (!lines.length) {
+      list.value = "";
+      list.reportValidity();
+      return;
+    }
     const lookup = lines.map(value => {
       const packageId = packageFrom(value);
       const key = normalize(packageId || value);
       const app = packages.get(key);
-      return { value, key, packageId, matches: app ? [app] : names.get(key) || [] };
+      return { value, key, packageId, matches: app ? [app] : names.get(key) ?? storeVariants.get(key) ?? [] };
     });
     results.replaceChildren();
     let issues = [];
@@ -102,7 +114,9 @@ function setUpCompatibility(apps, selectedPack) {
       if (matches.length) {
         const query = matches.length === 1 ? matches[0].packageName : value;
         const params = new URLSearchParams({ q: query, pack: selectedPack() });
-        results.append(row(value, "available in all four editions", "view icon", "?" + params + "#gallery"));
+        const variants = matches.length > 1 ? " · " + matches.length + " variants" : "";
+        results.append(row(value, "available in all four editions" + variants,
+          variants ? "view icons" : "view icon", "?" + params + "#gallery"));
         continue;
       }
       const issue = issues.find(item => item.label === key || item.packageId === key);
@@ -112,4 +126,5 @@ function setUpCompatibility(apps, selectedPack) {
     }
   });
   panel.hidden = false;
+  for (const link of document.querySelectorAll("[data-compatibility-link]")) link.hidden = false;
 }

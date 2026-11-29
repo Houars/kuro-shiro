@@ -77,6 +77,11 @@ function setUpSectionNavigation() {
   let frame = 0;
   const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab", "Escape"]);
 
+  function openLinkedDetails(target = document.getElementById(location.hash.slice(1))) {
+    const details = target?.id === "install" ? target.querySelector("details") : target;
+    if (details instanceof HTMLDetailsElement) details.open = true;
+  }
+
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -85,6 +90,8 @@ function setUpSectionNavigation() {
   for (const event of ["wheel", "pointerdown", "touchstart", "hashchange"]) {
     window.addEventListener(event, stop, { passive: true });
   }
+  window.addEventListener("hashchange", () => openLinkedDetails());
+  openLinkedDetails();
   window.addEventListener("popstate", ({ state }) => {
     stop();
     if (Number.isFinite(state?.sectionScroll)) {
@@ -96,7 +103,7 @@ function setUpSectionNavigation() {
   });
   motion.addEventListener("change", stop);
 
-  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"], a[href="#icon-request"], a[href="#home-screen"]')) {
+  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"], a[href="#icon-request"], a[href="#compatibility"], a[href="#home-screen"]')) {
     const hash = link.hash;
     const target = document.getElementById(hash.slice(1));
     if (!target) continue;
@@ -105,8 +112,8 @@ function setUpSectionNavigation() {
       if (event.defaultPrevented || event.button !== 0 ||
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
-      if (hash === "#icon-request") target.open = true;
-      if (motion.matches) return;
+      openLinkedDetails(target);
+      if (motion.matches || target.hidden) return;
 
       event.preventDefault();
       stop();
@@ -248,9 +255,18 @@ document.querySelector("#fish-swim").addEventListener("click", () => {
 
 const search = document.querySelector("#icon-search");
 const jumpSearch = document.querySelector("#jump-search");
+const clearSearch = document.querySelector("#clear-search");
 const message = document.querySelector("#gallery-message");
 const grid = document.querySelector("#icon-grid");
 const more = document.querySelector("#more-icons");
+const missingIcon = document.querySelector("#request-missing-icon");
+const iconDialog = document.querySelector("#icon-detail");
+const iconDialogTitle = document.querySelector("#icon-detail-title");
+const iconDialogEdition = document.querySelector("#icon-detail-edition");
+const iconDialogPackage = document.querySelector("#icon-detail-package");
+const iconDialogTile = iconDialog.querySelector(".tile");
+const iconDialogCopy = document.querySelector("#icon-detail-copy");
+const iconDialogStatus = document.querySelector("#icon-detail-status");
 const pageSize = 36;
 
 search.value = (urlParams.get("q") || "").slice(0, search.maxLength);
@@ -262,20 +278,40 @@ function focusSearch() {
 
 jumpSearch.addEventListener("click", focusSearch);
 window.addEventListener("keydown", event => {
-  if (event.key !== "/" || search.disabled || event.defaultPrevented || event.repeat ||
+  if (event.key !== "/" || search.disabled || iconDialog.open || event.defaultPrevented || event.repeat ||
       event.ctrlKey || event.altKey || event.metaKey ||
       event.target.closest?.("input, textarea, select, [contenteditable]")) return;
   event.preventDefault();
   focusSearch();
 });
 
-setUpCopy(document.querySelector("#copy-gallery"), document.querySelector("#gallery-copy-status"), () => {
+function galleryLink(query) {
   const link = new URL(location.pathname, location.origin);
-  const query = search.value.trim();
   if (query) link.searchParams.set("q", query);
   link.searchParams.set("pack", targetPack);
   link.hash = "gallery";
   return link.href;
+}
+
+setUpCopy(document.querySelector("#copy-gallery"), document.querySelector("#gallery-copy-status"),
+  () => galleryLink(search.value.trim()));
+setUpCopy(document.querySelector("#copy-package"), iconDialogStatus, () => iconDialogPackage.textContent);
+setUpCopy(document.querySelector("#copy-icon-link"), iconDialogStatus, () => galleryLink(iconDialogPackage.textContent));
+
+function inspectIcon(app) {
+  iconDialogTitle.textContent = app.label;
+  iconDialogEdition.textContent = targetPack.replace("-", " ");
+  iconDialogPackage.textContent = app.packageName;
+  iconDialogTile.style.setProperty("--glyph", iconMask(app.icon));
+  iconDialogTile.style.setProperty("--grain-tile", iconMask(app.icon, "noisy"));
+  iconDialogCopy.hidden = true;
+  iconDialogStatus.textContent = "";
+  for (const button of iconDialog.querySelectorAll("[data-copied]")) delete button.dataset.copied;
+  iconDialog.showModal();
+}
+
+iconDialog.addEventListener("click", event => {
+  if (event.target === iconDialog) iconDialog.close();
 });
 
 const requestPanel = document.querySelector("#icon-request");
@@ -286,7 +322,6 @@ let suggestedName = "";
 
 requestPanel.hidden = false;
 document.querySelector("#request-link").href = "#icon-request";
-if (location.hash === "#icon-request") requestPanel.open = true;
 
 function suggestApp(name) {
   if (!requestName.value || requestName.value === suggestedName) {
@@ -295,6 +330,8 @@ function suggestApp(name) {
   }
   requestPanel.open = true;
 }
+
+missingIcon.addEventListener("click", () => suggestApp(search.value.trim()));
 
 requestForm.addEventListener("submit", event => {
   const name = requestName.value.trim();
@@ -358,6 +395,7 @@ async function startGallery() {
       icon,
       search: normalize(label + " " + packageName)
     }));
+    const packages = new Map(apps.map(app => [normalize(app.packageName), app]));
     let results = apps;
     let shown = 0;
 
@@ -368,6 +406,7 @@ async function startGallery() {
 
       for (const app of next) {
         const item = document.createElement("li");
+        const button = document.createElement("button");
         const tile = document.createElement("span");
         const glyph = document.createElement("span");
         const label = document.createElement("span");
@@ -379,7 +418,12 @@ async function startGallery() {
         label.className = "icon-label";
         label.textContent = app.label;
         tile.append(glyph);
-        item.append(tile, label);
+        button.type = "button";
+        button.className = "icon-result";
+        button.setAttribute("aria-haspopup", "dialog");
+        button.append(tile, label);
+        button.addEventListener("click", () => inspectIcon(app));
+        item.append(button);
         fragment.append(item);
         glyphs.push(glyph);
       }
@@ -402,20 +446,22 @@ async function startGallery() {
       more.hidden = shown === results.length;
 
       if (moveFocus && firstNewItem) {
-        firstNewItem.tabIndex = -1;
-        firstNewItem.focus();
+        firstNewItem.firstElementChild.focus();
       }
     }
 
     function filter() {
       const query = search.value.trim();
-      const terms = normalize(query).split(/\s+/).filter(Boolean);
-      results = apps.filter(app => terms.every(term => app.search.includes(term)));
+      const normalized = normalize(query);
+      const terms = normalized.split(/\s+/).filter(Boolean);
+      const exact = packages.get(normalized);
+      results = exact ? [exact] : apps.filter(app => terms.every(term => app.search.includes(term)));
+      clearSearch.hidden = !search.value;
       preview.hidden = results.length === 0;
+      missingIcon.hidden = results.length > 0;
       suggestions.hidden = terms.length > 0;
       if (!terms.length) showSelectedSpecimen();
       else if (results[0]) showPreview(results[0].label, results[0].packageName, results[0].icon);
-      else suggestApp(query);
 
       shown = 0;
       lazyGlyphs?.disconnect();
@@ -423,14 +469,20 @@ async function startGallery() {
       addPage();
     }
 
+    function resetSearch() {
+      search.value = "";
+      search.focus({ preventScroll: true });
+      filter();
+    }
+
     search.addEventListener("input", filter);
     search.addEventListener("keydown", event => {
       if (event.key === "Escape" && search.value) {
         event.preventDefault();
-        search.value = "";
-        filter();
+        resetSearch();
       }
     });
+    clearSearch.addEventListener("click", resetSearch);
     more.addEventListener("click", () => addPage(true));
     search.disabled = false;
     jumpSearch.hidden = false;
@@ -438,7 +490,12 @@ async function startGallery() {
     setUpCompatibility(apps, () => targetPack);
 
     // Settle deep links after the gallery has taken its final initial height.
-    if (location.hash === openingHash && ["#gallery", "#install", "#icon-request", "#home-screen"].includes(openingTarget)) {
+    if (location.hash === "#compatibility") {
+      const compatibility = document.querySelector("#compatibility");
+      compatibility.open = true;
+      compatibility.focus({ preventScroll: true });
+      compatibility.scrollIntoView();
+    } else if (location.hash === openingHash && ["#gallery", "#install", "#icon-request", "#home-screen"].includes(openingTarget)) {
       document.querySelector(openingTarget).scrollIntoView();
     }
   } catch {
