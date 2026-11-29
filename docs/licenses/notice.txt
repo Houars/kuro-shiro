@@ -2,6 +2,7 @@ kuro + shiro artwork
 
 lawnicons contributors
 https://github.com/LawnchairLauncher/lawnicons/tree/c6abfd9875c8005e8c6962acf7fe92f73b197975
+https://github.com/LawnchairLauncher/lawnicons/tree/d441542ffc187e78dc25a9285a1c4398bf7732dd
 Apache License 2.0. See apache-2.0.txt.
 Glyphs were rasterized, resized, recolored, and placed on new tiles.
 
@@ -14,3 +15,5 @@ Changes include rasterization, thicker strokes, resizing, recoloring, and new ti
 
 artwork.json identifies the upstream source, license, and resource for each glyph.
 App names and marks belong to their respective owners.
+
+The two Noisy editions add static monochrome grain to the tiles.

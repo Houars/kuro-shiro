@@ -269,7 +269,7 @@
       foldRibbon();
     }
 
-    const paletteIndex = Number(document.body.dataset.pack === "shiro");
+    const paletteIndex = Number(document.body.dataset.pack.startsWith("shiro"));
     paintedPalette = palettes[paletteIndex];
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
@@ -577,7 +577,7 @@
         context.restore();
       }
 
-      const graphite = document.body.dataset.pack === "shiro";
+      const graphite = document.body.dataset.pack.startsWith("shiro");
       const moving = !paused && !motion.matches;
       if (moving) releaseInk(time);
       context.save();

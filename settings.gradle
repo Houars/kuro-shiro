@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
 rootProject.name = 'kuro-shiro'
-include ':exporter', ':shiro', ':kuro'
+include ':exporter', ':shiro', ':kuro', ':shiro-noisy', ':kuro-noisy'

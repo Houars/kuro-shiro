@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+
+def edition = project.name
+def base = edition.replace('-noisy', '')
+def textured = edition.endsWith('-noisy')
+def source = rootProject.file(base + '/src/main')
+
+android {
+    namespace('local.kuroshiro.' + base)
+    compileSdk 35
+
+    defaultConfig {
+        applicationId('io.github.houars.' + base + (textured ? '.noisy' : ''))
+        minSdk 26
+        targetSdk 35
+        versionCode 10100
+        versionName '1.1.0'
+        manifestPlaceholders = [packName: textured ? base + ' (noisy)' : base]
+    }
+
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release { if (textured) crunchPngs = false }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile new File(source, 'AndroidManifest.xml')
+            java.srcDirs = [new File(source, 'java')]
+            res.srcDirs = [new File(source, 'res')]
+        }
+        release {
+            res.srcDir rootProject.file("build/iconpacks/public/$edition/res")
+            assets.srcDir rootProject.file("build/iconpacks/public/$edition/assets")
+        }
+        debug {
+            res.srcDir rootProject.file("build/iconpacks/local/$edition/res")
+            assets.srcDir rootProject.file("build/iconpacks/local/$edition/assets")
+        }
+    }
+}
+
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        if (!rootProject.file("build/iconpacks/public/$edition/res/xml/appfilter.xml").isFile()) {
+            throw new GradleException('run python generate.py before building the release')
+        }
+    }
+}

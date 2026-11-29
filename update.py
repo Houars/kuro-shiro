@@ -1,4 +1,4 @@
-"""Build, incrementally generate, and install both packs on the attached phone."""
+"""Build, incrementally generate, and install all editions on the attached phone."""
 
 import argparse
 import hashlib
@@ -16,6 +16,8 @@ PACKAGES = {
     "exporter": "local.kuroshiro.exporter",
     "kuro": "io.github.houars.kuro.debug",
     "shiro": "io.github.houars.shiro.debug",
+    "kuro-noisy": "io.github.houars.kuro.noisy.debug",
+    "shiro-noisy": "io.github.houars.shiro.noisy.debug",
 }
 
 
@@ -147,13 +149,13 @@ def update_lock():
 
 def update(args):
     try:
-        from generate import generate
+        from generate import generate, PACKS
     except ModuleNotFoundError as error:
         if error.name not in ("PIL", "numpy"):
             raise
         subprocess.run([sys.executable, "-m", "pip", "install", "-r",
                         str(ROOT / "requirements.txt")], check=True)
-        from generate import generate
+        from generate import generate, PACKS
 
     sdk = sdk_path()
     adb = device_command(sdk, args.serial)
@@ -165,7 +167,7 @@ def update(args):
 
     build(sdk, "exporter")
     install(adb, user, "exporter")
-    missing = [module for module in ("kuro", "shiro")
+    missing = [module for module in PACKS
                if not installed_apk(adb, user, PACKAGES[module])]
     if missing:
         # Include the packs' own launcher activities in the first export.
@@ -174,8 +176,8 @@ def update(args):
             install(adb, user, module)
 
     generate(export_icons(adb, user), refresh=args.refresh)
-    build(sdk, "kuro", "shiro")
-    for module in ("kuro", "shiro"):
+    build(sdk, *PACKS)
+    for module in PACKS:
         install(adb, user, module)
 
 

@@ -18,10 +18,12 @@ ROOT = Path(__file__).resolve().parent
 SIZE = 512
 LOGO_RATIO = 0.38
 CORNER_RADIUS = 0.24
-PACKS = {
+PALETTES = {
     "shiro": ("#F2EFF4", "#111111"),
     "kuro": ("#000000", "#F2EFF4"),
 }
+PACKS = (*PALETTES, *(f"{name}-noisy" for name in PALETTES))
+GRAIN_REVISION = 2
 
 
 def normalize_component(component):
@@ -179,8 +181,56 @@ def compose(mask, label, background, foreground, ratio, radius):
     return tile
 
 
+def add_grain(tile, background, foreground, identity):
+    """Give each tile its own repeatable emulsion, leaving glyph edges intact."""
+    seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8], "big")
+    rng = np.random.default_rng(seed)
+    # Sample one field per icon at a resolution that retains grain on the launcher.
+    # Keeping the samples at a fixed size also avoids shipping subpixel noise.
+    resolution = 128
+
+    def field(size):
+        samples = rng.integers(0, 256, (size, size), dtype=np.uint8)
+        return np.asarray(Image.fromarray(samples).resize((resolution, resolution), Image.Resampling.BILINEAR),
+                          dtype=np.float32) / 255
+
+    pixels = np.array(tile)
+    base = int(background[1:3], 16)
+    contrast = abs(int(foreground[1:3], 16) - base)
+    uncovered = 1 - np.clip(np.abs(pixels[:, :, 0].astype(np.float32) - base) / contrast, 0, 1)
+    variation = np.uint8(np.rint(np.maximum(0, (field(69) * .72 + field(resolution) * .28) - .18) * 26))
+    variation = np.asarray(Image.fromarray(variation).resize(tile.size, Image.Resampling.NEAREST), dtype=np.int16)
+    if base > 128:
+        variation = -variation
+    rgb = pixels[:, :, :3]
+    rgb[:] = np.clip(rgb.astype(np.int16) + np.rint(variation * uncovered)[:, :, None], 0, 255)
+    rgb[pixels[:, :, 3] == 0] = 0
+    return Image.fromarray(pixels)
+
+
 def drawable_path(output, module, drawable):
     return output / module / "res/drawable-nodpi" / f"{drawable}.png"
+
+
+def save_noisy(output, edition, drawable, tile):
+    target = drawable_path(output, f"{edition}-noisy", drawable)
+    atomic_write(target, png_bytes(add_grain(tile, *PALETTES[edition], drawable)))
+
+
+def backfill_noisy(output, drawable, revision):
+    for edition in PALETTES:
+        if (revision == GRAIN_REVISION
+                and drawable_path(output, f"{edition}-noisy", drawable).is_file()):
+            continue
+        with Image.open(drawable_path(output, edition, drawable)) as tile:
+            save_noisy(output, edition, drawable, tile.convert("RGBA"))
+
+
+def render_icon(output, drawable, label, mask, logo, radius):
+    for edition, (background, foreground) in PALETTES.items():
+        tile = compose(mask, label, background, foreground, logo, radius)
+        atomic_write(drawable_path(output, edition, drawable), png_bytes(tile))
+        save_noisy(output, edition, drawable, tile)
 
 
 def xml_bytes(root):
@@ -235,12 +285,14 @@ def generate_backlog(archive, output, overrides, design, previous, refresh):
             "source_sha256": source_sha,
             "override_sha256": override_sha,
             "design": design,
+            "grain_revision": GRAIN_REVISION,
         }
         rows.append(row)
         old = old_rows.get(package, {})
         if (not refresh
                 and all(old.get(key) == row[key] for key in ("source_sha256", "override_sha256", "design"))
-                and all(drawable_path(output, module, drawable).is_file() for module in PACKS)):
+                and all(drawable_path(output, module, drawable).is_file() for module in PALETTES)):
+            backfill_noisy(output, drawable, old.get("grain_revision"))
             continue
         encoded_mask = original_mask
         with Image.open(io.BytesIO(data if data is not None else original_mask)) as image:
@@ -297,14 +349,16 @@ def generate(export=None, overrides=ROOT / "overrides", *, refresh=False,
             drawable = "ic_" + hashlib.sha256(component.encode()).hexdigest()[:20]
             label = entry.get("label", entry["package"]) if entry is not None else old["label"]
             override_path, data, digest = find_override(component, overrides)
-            has_pair = all(drawable_path(output, module, drawable).is_file() for module in PACKS)
+            has_pair = all(drawable_path(output, module, drawable).is_file() for module in PALETTES)
             if old and has_pair:
                 preserve = old.get("override_sha256") == digest and not refresh
                 if preserve and old.get("design", design) == design:
-                    report.append({**old, "label": label})
+                    backfill_noisy(output, drawable, old.get("grain_revision"))
+                    report.append({**old, "label": label, "grain_revision": GRAIN_REVISION})
                     continue
                 if entry is None and data is None:
-                    report.append(old)
+                    backfill_noisy(output, drawable, old.get("grain_revision"))
+                    report.append({**old, "grain_revision": GRAIN_REVISION})
                     continue
             if entry is None and data is None:
                 raise ValueError(f"Connect a device with {component} to restore its missing icon")
@@ -318,6 +372,7 @@ def generate(export=None, overrides=ROOT / "overrides", *, refresh=False,
                 "review": method not in ("native-monochrome", "override"),
                 "override_sha256": digest,
                 "design": design,
+                "grain_revision": GRAIN_REVISION,
             })
     backlog_file = ROOT / "art/icons.zip"
     backlog_report_path = output / "backlog-icon-report.json"
@@ -332,15 +387,13 @@ def generate(export=None, overrides=ROOT / "overrides", *, refresh=False,
             license_files = {name: archive.read(name) for name in archive.namelist()
                              if Path(name).parent == Path("licenses") and not name.endswith("/")}
     appfilter, catalog = catalogs(report, backlog)
-    for module, (background, foreground) in PACKS.items():
-        for drawable, label, mask in changed:
-            target = drawable_path(output, module, drawable)
-            atomic_write(target, png_bytes(compose(mask, label, background, foreground, logo, radius)))
-        for drawable, label, encoded_mask in backlog_changes:
-            with Image.open(io.BytesIO(encoded_mask)) as image:
-                mask = np.asarray(image, dtype=np.float32) / 255
-            target = drawable_path(output, module, drawable)
-            atomic_write(target, png_bytes(compose(mask, label, background, foreground, logo, radius)))
+    for drawable, label, mask in changed:
+        render_icon(output, drawable, label, mask, logo, radius)
+    for drawable, label, encoded_mask in backlog_changes:
+        with Image.open(io.BytesIO(encoded_mask)) as image:
+            mask = np.asarray(image, dtype=np.float32) / 255
+        render_icon(output, drawable, label, mask, logo, radius)
+    for module in PACKS:
         main = output / module
         for directory in (main / "assets", main / "res/xml"):
             atomic_write(directory / "appfilter.xml", appfilter)

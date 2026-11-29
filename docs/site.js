@@ -3,7 +3,7 @@ const urlParams = new URLSearchParams(location.search);
 
 function setUpDownloadCount() {
   const count = document.querySelector("#download-count");
-  const downloads = new Set(["kuro.apk", "shiro.apk"]);
+  const downloads = new Set(["kuro.apk", "shiro.apk", "kuro-noisy.apk", "shiro-noisy.apk"]);
   const endpoint = "https://api.github.com/repos/Houars/kuro-shiro/releases?per_page=100";
   const refreshInterval = 65_000;
   let lastRequest = -Infinity;
@@ -96,7 +96,7 @@ function setUpSectionNavigation() {
   });
   motion.addEventListener("change", stop);
 
-  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"], a[href="#icon-request"]')) {
+  for (const link of document.querySelectorAll('a[href="#top"], a[href="#gallery"], a[href="#install"], a[href="#icon-request"], a[href="#home-screen"]')) {
     const hash = link.hash;
     const target = document.getElementById(hash.slice(1));
     if (!target) continue;
@@ -137,7 +137,9 @@ function setUpSectionNavigation() {
 }
 
 const packButtons = [...document.querySelectorAll("[data-select-pack]")];
-let targetPack = urlParams.get("pack") === "shiro" ? "shiro" : "kuro";
+const editions = new Set(packButtons.map(button => button.dataset.selectPack));
+const requestedPack = urlParams.get("pack");
+let targetPack = editions.has(requestedPack) ? requestedPack : "kuro";
 
 function applyPack(pack) {
   document.body.dataset.pack = pack;
@@ -194,15 +196,16 @@ const specimenPackage = document.querySelector("#specimen-package");
 const featured = preview.querySelector(".featured");
 let selectedSpecimen = specimens[0];
 
-function showPreview(name, packageName, mask) {
-  featured.style.setProperty("--glyph", mask);
+function showPreview(name, packageName, icon) {
+  featured.style.setProperty("--glyph", iconMask(icon));
+  featured.style.setProperty("--grain-tile", iconMask(icon, "noisy"));
   if (specimenName.textContent !== name) specimenName.textContent = name;
   specimenPackage.textContent = packageName;
 }
 
 function showSelectedSpecimen() {
   showPreview(selectedSpecimen.getAttribute("aria-label"), selectedSpecimen.dataset.package,
-    selectedSpecimen.style.getPropertyValue("--glyph"));
+    selectedSpecimen.dataset.icon);
 }
 
 for (const specimen of specimens) {
@@ -319,13 +322,14 @@ const lazyGlyphs = "IntersectionObserver" in window
     }, { rootMargin: "170px" })
   : null;
 
-function iconMask(icon) {
-  const url = new URL("assets/icons/" + icon + ".webp", document.baseURI);
+function iconMask(icon, folder = "icons") {
+  const url = new URL("assets/" + folder + "/" + icon + ".webp", document.baseURI);
   return 'url("' + url.href + '")';
 }
 
 function showGlyph(glyph) {
   glyph.style.setProperty("--glyph", iconMask(glyph.dataset.icon));
+  glyph.parentElement.style.setProperty("--grain-tile", iconMask(glyph.dataset.icon, "noisy"));
 }
 
 function normalize(text) {
@@ -406,7 +410,7 @@ async function startGallery() {
       preview.hidden = results.length === 0;
       suggestions.hidden = terms.length > 0;
       if (!terms.length) showSelectedSpecimen();
-      else if (results[0]) showPreview(results[0].label, results[0].packageName, iconMask(results[0].icon));
+      else if (results[0]) showPreview(results[0].label, results[0].packageName, results[0].icon);
       else suggestApp(query);
 
       shown = 0;
@@ -427,9 +431,10 @@ async function startGallery() {
     search.disabled = false;
     jumpSearch.hidden = false;
     filter();
+    setUpCompatibility(apps, () => targetPack);
 
     // Settle deep links after the gallery has taken its final initial height.
-    if (location.hash === openingHash && ["#gallery", "#install", "#icon-request"].includes(openingTarget)) {
+    if (location.hash === openingHash && ["#gallery", "#install", "#icon-request", "#home-screen"].includes(openingTarget)) {
       document.querySelector(openingTarget).scrollIntoView();
     }
   } catch {
