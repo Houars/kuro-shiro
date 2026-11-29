@@ -13,13 +13,16 @@ android {
         applicationId('io.github.houars.' + base + (textured ? '.noisy' : ''))
         minSdk 26
         targetSdk 35
-        versionCode 10100
-        versionName '1.1.0'
+        versionCode 10101
+        versionName '1.1.1'
         manifestPlaceholders = [packName: textured ? base + ' (noisy)' : base]
     }
 
     buildTypes {
-        debug { applicationIdSuffix '.debug' }
+        debug {
+            applicationIdSuffix '.debug'
+            manifestPlaceholders = [packName: (textured ? base + ' (noisy)' : base) + ' · local']
+        }
         release { if (textured) crunchPngs = false }
     }
 

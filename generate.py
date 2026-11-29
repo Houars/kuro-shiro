@@ -244,9 +244,11 @@ def catalogs(report, backlog):
     ET.SubElement(catalog, "version").text = "1"
     ET.SubElement(catalog, "category", title="All apps")
     mappings = {row["component"]: row["drawable"] for row in report}
+    overrides = {row["component"] for row in report if row["source"] == "override"}
     for row in backlog:
         for component in row["components"]:
-            mappings.setdefault(component, row["drawable"])
+            if component not in overrides:
+                mappings[component] = row["drawable"]
     for component, drawable in mappings.items():
         ET.SubElement(appfilter, "item", component=f"ComponentInfo{{{component}}}",
                       drawable=drawable)

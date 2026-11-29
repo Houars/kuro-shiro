@@ -17,3 +17,5 @@ artwork.json identifies the upstream source, license, and resource for each glyp
 App names and marks belong to their respective owners.
 
 The two Noisy editions add static monochrome grain to the tiles.
+
+Original kuro + shiro glyphs listed in artwork.json are licensed under CC BY-SA 4.0.

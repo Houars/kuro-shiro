@@ -1043,6 +1043,17 @@
     "review": false
   },
   {
+    "package": "ch.publisheria.bring",
+    "label": "Bring!",
+    "components": {
+      "ch.publisheria.bring/ch.publisheria.bring.activities.BringMainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/bring.svg"
+  },
+  {
     "package": "ch.raiffeisen.android",
     "label": "Raiffeisen E-Banking",
     "components": {
@@ -3047,6 +3058,18 @@
     "review": false
   },
   {
+    "package": "com.betafish.adblocksbrowser",
+    "label": "AdBlock für Samsung Browser",
+    "components": {
+      "com.betafish.adblocksbrowser/com.betafish.sbrowser.contentblocker.MainPreferences": "lawnicons",
+      "com.betafish.adblocksbrowser/org.adblockplus.adblockplussbrowser.app.ui.LauncherActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/adblock.svg"
+  },
+  {
     "package": "com.beurer.healthmanager",
     "label": "beurer HealthManager Pro",
     "components": {
@@ -3411,6 +3434,19 @@
     "review": false
   },
   {
+    "package": "com.busuu.android.enc",
+    "label": "Busuu",
+    "components": {
+      "com.busuu.android.enc/com.busuu.android.bootstrap.presentation.BootStrapActivity": "verified-android-launcher",
+      "com.busuu.android.enc/com.busuu.android.old_ui.BootStrapActivity": "lawnicons",
+      "com.busuu.android.enc/com.busuu.android.oldui.BootStrapActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/busuu.svg"
+  },
+  {
     "package": "com.byd.bydautolink",
     "label": "BYD AUTO",
     "components": {
@@ -3724,6 +3760,17 @@
     "artwork": "https://github.com/Arcticons-Team/Arcticons/blob/da2fa5694ccfea800a9b88f556131a20908e95c1/icons/white/ionity.svg",
     "license": "CC-BY-SA-4.0",
     "review": false
+  },
+  {
+    "package": "com.cloudedge.smarteye",
+    "label": "CloudEdge",
+    "components": {
+      "com.cloudedge.smarteye/com.ppstrong.weeye.SplashActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/cloudedge.svg"
   },
   {
     "package": "com.clue.android",
@@ -4492,6 +4539,18 @@
     "review": false
   },
   {
+    "package": "com.eassistent.untis",
+    "label": "eAssistent",
+    "components": {
+      "com.eassistent.untis/com.eassistent.untis.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/art/icons.zip",
+    "changes": "original monochrome illustration"
+  },
+  {
     "package": "com.ebase.banking",
     "label": "FNZ Bank",
     "components": {
@@ -4969,6 +5028,42 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/fitbit.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.fiveminlab.overgeared.hero.backpack.merge",
+    "label": "Overgeared Hero",
+    "components": {
+      "com.fiveminlab.overgeared.hero.backpack.merge/com.fiveminlab.bpa.UnityPlayerActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/art/icons.zip",
+    "changes": "original monochrome illustration"
+  },
+  {
+    "package": "com.fiverr.fiverr",
+    "label": "Fiverr",
+    "components": {
+      "com.fiverr.fiverr/com.fiverr.fiverr.ActivityAndFragment.EntryPoint.FVREntryPoint": "lawnicons",
+      "com.fiverr.fiverr/com.fiverr.fiverr.activityandfragments.entrypoints.FVREntryPoint": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/fiverr.svg"
+  },
+  {
+    "package": "com.Flanne.MinutesTillDawn.roguelike.shooting.gp",
+    "label": "20 Minutes Till Dawn",
+    "components": {
+      "com.Flanne.MinutesTillDawn.roguelike.shooting.gp/com.unity3d.player.UnityPlayerActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "arcticons",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/Arcticons-Team/Arcticons/blob/da2fa5694ccfea800a9b88f556131a20908e95c1/icons/white/_20_minutes_till_dawn.svg",
+    "changes": "slightly reinforced strokes for launcher-scale readability"
   },
   {
     "package": "com.flea.gsd.flea",
@@ -7335,6 +7430,17 @@
     "review": false
   },
   {
+    "package": "com.govee.home",
+    "label": "Govee Home",
+    "components": {
+      "com.govee.home/com.govee.home.HomeActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/govee_home.svg"
+  },
+  {
     "package": "com.governikus.ausweisapp2",
     "label": "AusweisApp",
     "components": {
@@ -7460,6 +7566,20 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/lloyds_bank.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.grupet.web.app",
+    "label": "Untis",
+    "components": {
+      "com.grupet.web.app/com.grupet.web.app.gui.android.activities.TimetableActivity": "lawnicons",
+      "com.grupet.web.app/com.untis.mobile.activities.PreLoadDataActivity": "lawnicons",
+      "com.grupet.web.app/com.untis.mobile.activities.launcher.LauncherActivity": "lawnicons",
+      "com.grupet.web.app/com.untis.mobile.ui.activities.launcher.LauncherActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/untis.svg"
   },
   {
     "package": "com.gryphline.endfield.gp",
@@ -7847,6 +7967,20 @@
     "review": false
   },
   {
+    "package": "com.ingka.ikea.app",
+    "label": "IKEA",
+    "components": {
+      "com.ingka.ikea.app/com.google.android.archive.ReactivateActivity": "lawnicons",
+      "com.ingka.ikea.app/com.ingka.ikea.app.SplashActivity": "lawnicons",
+      "com.ingka.ikea.app/com.ingka.ikea.app.splash.FirstEntryActivity": "verified-android-launcher",
+      "com.ingka.ikea.app/com.ingka.ikea.app.splash.SplashActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/ikea.svg"
+  },
+  {
     "package": "com.inmobi.weather",
     "label": "Weather",
     "components": {
@@ -7941,6 +8075,19 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/instander.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.instantgaming.android",
+    "label": "Instant Gaming",
+    "components": {
+      "com.instantgaming.android/com.instantgaming.android.Activities.SplashActivity": "lawnicons",
+      "com.instantgaming.android/com.instantgaming.android.Activities.WebViewActivity": "lawnicons",
+      "com.instantgaming.android/com.instantgaming.android.classic_icon": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/instant_gaming.svg"
   },
   {
     "package": "com.interswitchng.www",
@@ -8467,6 +8614,19 @@
     "review": false
   },
   {
+    "package": "com.lego.legobuildinginstructions",
+    "label": "LEGO® Builder",
+    "components": {
+      "com.lego.legobuildinginstructions/com.lego.builder.MainActivity": "lawnicons",
+      "com.lego.legobuildinginstructions/com.lego.legobuildinginstructions.MainActivity": "verified-android-launcher",
+      "com.lego.legobuildinginstructions/com.unity3d.player.UnityPlayerActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/lego_builder.svg"
+  },
+  {
     "package": "com.lemon.dreamina",
     "label": "Dreamina",
     "components": {
@@ -8814,6 +8974,18 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/reolink.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.medel.audiokey3",
+    "label": "AudioKey 3",
+    "components": {
+      "com.medel.audiokey3/crc644e352a435c9910cf.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/art/icons.zip",
+    "changes": "original monochrome illustration"
   },
   {
     "package": "com.media.markt",
@@ -10366,6 +10538,18 @@
     "review": false
   },
   {
+    "package": "com.oculus.twilight",
+    "label": "Meta Horizon",
+    "components": {
+      "com.oculus.twilight/com.oculus.twilight.crossapp.activity.XOCLoginActivity": "verified-android-launcher",
+      "com.oculus.twilight/com.oculus.twilight.crossapp.activity.XOCMainActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/meta_horizon.svg"
+  },
+  {
     "package": "com.oneandone.controlcenter",
     "label": "1&1 Control-Center",
     "components": {
@@ -11292,6 +11476,18 @@
     "review": false
   },
   {
+    "package": "com.roblox.client.samsunggalaxy",
+    "label": "Roblox (Galaxy Store)",
+    "components": {
+      "com.roblox.client.samsunggalaxy/com.roblox.client.startup.ActivitySplash": "lawnicons",
+      "com.roblox.client.samsunggalaxy/com.roblox.client.startup.LauncherAliasMain": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/roblox.svg"
+  },
+  {
     "package": "com.roborock.smart",
     "label": "Roborock",
     "components": {
@@ -11444,6 +11640,17 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/ryanair.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.rym.door.inter",
+    "label": "Doorzo",
+    "components": {
+      "com.rym.door.inter/com.sig.wameiji.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/doorzo.svg"
   },
   {
     "package": "com.s_payment.mobiles_bezahlen",
@@ -12845,6 +13052,18 @@
     "review": false
   },
   {
+    "package": "com.shopify.arrive",
+    "label": "Shop",
+    "components": {
+      "com.shopify.arrive/com.shopify.arrive.MainActivity": "verified-android-launcher",
+      "com.shopify.arrive/com.shopify.shopnativeandroid.MainActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/shop.svg"
+  },
+  {
     "package": "com.shopify.mobile",
     "label": "Shopify",
     "components": {
@@ -12865,6 +13084,18 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/material_notes.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.sigstick.myapp",
+    "label": "SigStick",
+    "components": {
+      "com.sigstick.myapp/com.sigstick.myapp.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "arcticons",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/Arcticons-Team/Arcticons/blob/da2fa5694ccfea800a9b88f556131a20908e95c1/icons/white/sigstick.svg",
+    "changes": "slightly reinforced strokes for launcher-scale readability"
   },
   {
     "package": "com.simplemobiletools.applauncher",
@@ -13214,6 +13445,18 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/snapchat.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.snowcorp.stickerly.android",
+    "label": "Sticker.ly",
+    "components": {
+      "com.snowcorp.stickerly.android/com.snowcorp.stickerly.android.LauncherEntryActivity": "verified-android-launcher",
+      "com.snowcorp.stickerly.android/com.snowcorp.stickerly.android.main.ui.LauncherEntryActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/sticker_ly.svg"
   },
   {
     "package": "com.sofarsogood.incredibox",
@@ -13661,6 +13904,17 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/substack.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "com.suno.android",
+    "label": "Suno",
+    "components": {
+      "com.suno.android/com.suno.android.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/suno.svg"
   },
   {
     "package": "com.superb.launcher",
@@ -15250,6 +15504,18 @@
     "review": false
   },
   {
+    "package": "com.xiaomi.wearable",
+    "label": "Mi Fitness",
+    "components": {
+      "com.xiaomi.wearable/com.xiaomi.fitness.login.SplashActivity": "verified-android-launcher",
+      "com.xiaomi.wearable/com.xiaomi.wearable.start.privacy.PrivacyActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/mi_fitness.svg"
+  },
+  {
     "package": "com.xingin.xhs",
     "label": "rednote",
     "components": {
@@ -16297,6 +16563,28 @@
     "review": false
   },
   {
+    "package": "de.degener.campus",
+    "label": "Fahrschul-Campus",
+    "components": {
+      "de.degener.campus/de.degener.campus.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/fahrschul_campus.svg"
+  },
+  {
+    "package": "de.degener.clicklearn.forms",
+    "label": "360° online 2.0",
+    "components": {
+      "de.degener.clicklearn.forms/crc64b58e9393affeb5bb.SplashActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/_360.svg"
+  },
+  {
     "package": "de.deltacity.android.blutspende",
     "label": "Blutspende",
     "components": {
@@ -17215,6 +17503,17 @@
     "review": false
   },
   {
+    "package": "de.pixelhouse",
+    "label": "Chefkoch",
+    "components": {
+      "de.pixelhouse/de.pixelhouse.chefkoch.app.screen.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/chefkoch.svg"
+  },
+  {
     "package": "de.postbank.banking",
     "label": "Postbank",
     "components": {
@@ -17840,6 +18139,19 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/mytherapy.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "eu.thalia.app",
+    "label": "Thalia",
+    "components": {
+      "eu.thalia.app/eu.thalia.app.ui.MainActivity": "arcticons",
+      "eu.thalia.app/eu.thalia.app.ui.appstart.BootActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "arcticons",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/Arcticons-Team/Arcticons/blob/da2fa5694ccfea800a9b88f556131a20908e95c1/icons/white/thalia.svg",
+    "changes": "slightly reinforced strokes for launcher-scale readability"
   },
   {
     "package": "eu.thalia.consumer.app",
@@ -18574,6 +18886,54 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/eidetic.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "io.github.houars.kuro",
+    "label": "kuro",
+    "components": {
+      "io.github.houars.kuro/local.kuroshiro.kuro.MainActivity": "manifest"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/kuro/src/main/res/drawable/pack_icon.xml",
+    "changes": "project mark rasterized and resized"
+  },
+  {
+    "package": "io.github.houars.kuro.noisy",
+    "label": "kuro (noisy)",
+    "components": {
+      "io.github.houars.kuro.noisy/local.kuroshiro.kuro.MainActivity": "manifest"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/kuro/src/main/res/drawable/pack_icon.xml",
+    "changes": "project mark rasterized and resized"
+  },
+  {
+    "package": "io.github.houars.shiro",
+    "label": "shiro",
+    "components": {
+      "io.github.houars.shiro/local.kuroshiro.shiro.MainActivity": "manifest"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/shiro/src/main/res/drawable/pack_icon.xml",
+    "changes": "project mark rasterized and resized"
+  },
+  {
+    "package": "io.github.houars.shiro.noisy",
+    "label": "shiro (noisy)",
+    "components": {
+      "io.github.houars.shiro.noisy/local.kuroshiro.shiro.MainActivity": "manifest"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/shiro/src/main/res/drawable/pack_icon.xml",
+    "changes": "project mark rasterized and resized"
   },
   {
     "package": "io.github.huskydg.memorydetector",
@@ -19698,6 +20058,18 @@
     "review": false
   },
   {
+    "package": "jp.pokemon.pokemontcgp",
+    "label": "Pokémon TCGP",
+    "components": {
+      "jp.pokemon.pokemontcgp/com.google.android.archive.ReactivateActivity": "lawnicons",
+      "jp.pokemon.pokemontcgp/com.unity3d.player.UnityPlayerActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/pokemon_tcg_pocket.svg"
+  },
+  {
     "package": "jp.pokemon.pokemonunite",
     "label": "Pokémon UNITE",
     "components": {
@@ -19925,6 +20297,17 @@
     "review": false
   },
   {
+    "package": "net.blip.android",
+    "label": "Blip",
+    "components": {
+      "net.blip.android/net.blip.android.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/blip.svg"
+  },
+  {
     "package": "net.cozic.joplin",
     "label": "Joplin",
     "components": {
@@ -20006,6 +20389,18 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/banco_sabadell.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "net.labymod.app",
+    "label": "LabyMod",
+    "components": {
+      "net.labymod.app/net.labymod.app.AppIcon": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "kuro-shiro",
+    "license": "CC-BY-SA-4.0",
+    "artwork": "https://github.com/houars/kuro-shiro/blob/v1.1.1/art/icons.zip",
+    "changes": "original monochrome illustration"
   },
   {
     "package": "net.lovoo.android",
@@ -20132,6 +20527,17 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/c6abfd9875c8005e8c6962acf7fe92f73b197975/svgs/thunderbird.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "net.voicemod.soundboard",
+    "label": "Voicemod",
+    "components": {
+      "net.voicemod.soundboard/net.voicemod.soundboard.app.MainActivity": "verified-android-launcher"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/voicemod.svg"
   },
   {
     "package": "net.waterfox.android.release",
@@ -20336,6 +20742,21 @@
     "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/kolumbus.svg",
     "license": "Apache-2.0",
     "review": false
+  },
+  {
+    "package": "no.mobitroll.kahoot.android",
+    "label": "Kahoot!",
+    "components": {
+      "no.mobitroll.kahoot.android/com.google.android.archive.ReactivateActivity": "lawnicons",
+      "no.mobitroll.kahoot.android/no.mobitroll.kahoot.android.Default": "verified-android-launcher",
+      "no.mobitroll.kahoot.android/no.mobitroll.kahoot.android.HolidayGreen": "lawnicons",
+      "no.mobitroll.kahoot.android/no.mobitroll.kahoot.android.RewardOrange": "lawnicons",
+      "no.mobitroll.kahoot.android/no.mobitroll.kahoot.android.application.SplashActivity": "lawnicons"
+    },
+    "review": false,
+    "source": "lawnicons",
+    "license": "Apache-2.0",
+    "artwork": "https://github.com/LawnchairLauncher/lawnicons/blob/d441542ffc187e78dc25a9285a1c4398bf7732dd/svgs/kahoot.svg"
   },
   {
     "package": "no.posten.sporing.controller",
