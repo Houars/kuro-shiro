@@ -7,6 +7,7 @@
   const studyControl = document.querySelector("#construction-view");
   const artwork = canvas.closest("figure");
   const artName = artwork.querySelector("[data-art-name]");
+  const artState = artwork.querySelector("[data-art-state]");
   const artSwitch = artwork.querySelector(".art-switch");
   const artButtons = [...artSwitch.querySelectorAll("button")];
   const crawlerCanvas = document.querySelector("#centipede");
@@ -77,11 +78,11 @@
     const phase = elapsed % 8400;
     const open = Math.max(.08, Math.min(1, Math.abs(phase - 7860) / 145));
     const slant = -.32;
-    const scale = Math.min(width / 2.22, height / 1.66);
+    const scale = Math.min(width / 2.02, height / 1.29);
     const irisX = -.11 + yaw * .84 + .021 * Math.sin(elapsed * .0011);
     const irisY = -.045 + pitch * .61 + .012 * Math.sin(elapsed * .00073);
     const pupil = .123 + .009 * Math.sin(elapsed * .0016);
-    return { open, slant, scale, irisX, irisY, pupil, centerX: width * .53, centerY: height * .49 };
+    return { open, slant, scale, irisX, irisY, pupil, centerX: width * .51, centerY: height * .52 };
   }
 
   function traceEye({ open, slant, scale, irisX, irisY, pupil, centerX, centerY }) {
@@ -228,7 +229,7 @@
   function drawEyePanel({ open, slant, scale, irisX, irisY, pupil, centerX, centerY }) {
     ctx.save();
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(255,255,255,.24)";
+    ctx.strokeStyle = "rgba(255,255,255,.19)";
     ctx.stroke(eyePanel);
 
     if (showConstruction) {
@@ -656,12 +657,14 @@
     if (motion.matches) centipede?.clearInk();
     control.hidden = motion.matches;
     control.textContent = paused ? "play art" : "pause art";
+    artwork.dataset.motion = stopped ? "still" : "live";
+    artState.textContent = paused ? "paused" : artwork.dataset.motion;
   }
 
   function fitEyePanel() {
-    const left = .02, right = .988;
-    const top = x => .31 - x * .17;
-    const bottom = x => .83 - x * .13;
+    const left = .025, right = .975;
+    const top = x => .18 - x * .105;
+    const bottom = x => .92 - x * .18;
     eyePanel = new Path2D();
     eyePanel.moveTo(left * width, top(left) * height);
     eyePanel.lineTo(right * width, top(right) * height);
@@ -685,7 +688,7 @@
     width = bounds.width;
     height = bounds.height;
     artCenterX = bounds.left + scrollX + width / 2;
-    artCenterY = bounds.top + scrollY + height * .49;
+    artCenterY = bounds.top + scrollY + height * .5;
     cell = Math.max(4.4, Math.min(8.8, width / 113));
     rowHeight = cell * 1.36;
     columns = Math.floor(width / cell);
@@ -731,10 +734,7 @@
         ? "afterimage, a sketch of an eye drawn with ASCII characters"
         : "fold, a procedural ribbon drawn with ASCII characters");
       draw();
-      if (!motion.matches && canvas.animate) {
-        canvas.getAnimations().forEach(animation => animation.cancel());
-        canvas.animate([{ opacity: .26 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
-      }
+      tuneCanvas();
     });
   }
 
@@ -746,6 +746,16 @@
   function redrawArt() {
     draw();
     centipede?.draw(elapsed);
+    tuneCanvas();
+  }
+
+  function tuneCanvas() {
+    if (motion.matches || !canvas.animate || !artVisible) return;
+    canvas.getAnimations().forEach(animation => animation.cancel());
+    canvas.animate([
+      { opacity: .58, clipPath: "inset(7% 0 0)", transform: "translateX(-2px)" },
+      { opacity: 1, clipPath: "inset(0)", transform: "translateX(0)" }
+    ], { duration: 240, easing: "ease-out" });
   }
 
   studyControl.hidden = false;
@@ -765,7 +775,7 @@
     if (!pointer) return [0, 0];
 
     const centerX = artCenterX - scrollX;
-    const centerY = artCenterY - scrollY;
+    const centerY = artCenterY - scrollY + (study === "eye" ? height * .02 : 0);
     const dx = pointer.x - centerX;
     const dy = pointer.y - centerY;
 

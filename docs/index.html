@@ -11,28 +11,43 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=12">
-  <script src="site.js?v=11" defer></script>
-  <script src="art.js?v=12" defer></script>
+  <link rel="stylesheet" href="styles.css?v=13">
+  <script src="site.js?v=13" defer></script>
+  <script src="art.js?v=13" defer></script>
   <title>kuro + shiro</title>
 </head>
 <body data-pack="kuro">
   <a class="skip" href="#main">skip to content</a>
-  <header id="top" class="masthead frame" tabindex="-1">
-    <a class="wordmark" href="./">kuro<span>+</span>shiro</a>
-    <nav aria-label="main">
-      <a href="#gallery">icons</a>
-      <a href="#install">install</a>
-      <a href="https://github.com/Houars/kuro-shiro">github</a>
-    </nav>
+  <div id="top" class="release-strip" tabindex="-1">
+    <div class="frame">
+      <span><i class="status-pixel" aria-hidden="true"></i> samsung one ui</span>
+      <a href="https://github.com/Houars/kuro-shiro/releases/latest">latest release</a>
+    </div>
+  </div>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="wordmark" href="./"><img src="assets/favicon.svg" width="22" height="22" alt="">kuro<span>+</span>shiro</a>
+      <nav aria-label="main">
+        <a href="#gallery">icons</a>
+        <a href="#install">install</a>
+        <a href="https://github.com/Houars/kuro-shiro">github</a>
+      </nav>
+      <button id="jump-search" class="control" type="button" aria-keyshortcuts="/" aria-label="find an icon" hidden>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+        <kbd aria-hidden="true">/</kbd>
+      </button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="hero frame" aria-labelledby="title">
+    <section class="hero frame panel" aria-labelledby="title">
+      <div class="file-bar hero-bar">
+        <span><b class="file-mark" aria-hidden="true">//</b> kuro-shiro / archive</span>
+        <span>android / .apk</span>
+      </div>
       <canvas id="hero-dust" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <canvas id="centipede" aria-hidden="true"></canvas>
-        <p class="technical eyebrow"><span aria-hidden="true">[</span> samsung one ui <span aria-hidden="true">]</span></p>
         <h1 id="title">
           <span class="sr-only">kuro + shiro</span>
           <span class="title-prefixes" aria-hidden="true">
@@ -63,20 +78,23 @@
 +=+==+                                    *%#%#@%#%#+</span>
           </span>
         </h1>
-        <p class="intro">two monochrome icon packs.<br>750+ icons each. free, ad-free, no subscriptions.</p>
+        <p class="intro"><strong>monochrome icons for one ui.</strong><br>750+ per pack. free, ad-free, no subscriptions.</p>
         <div class="downloads">
           <a class="download" aria-label="download kuro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/kuro.apk">kuro.apk <span aria-hidden="true">↓</span></a>
           <a class="download" aria-label="download shiro.apk" href="https://github.com/houars/kuro-shiro/releases/latest/download/shiro.apk">shiro.apk <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <figure class="artwork" aria-label="afterimage, a sketch of an eye drawn with ASCII characters">
+        <div class="file-bar artwork-bar">
+          <span data-art-name>afterimage / ascii study</span>
+          <span class="art-signal"><i class="status-pixel" aria-hidden="true"></i> <span data-art-state>still</span></span>
+        </div>
         <div class="art-window">
           <canvas id="fold" aria-hidden="true"></canvas>
           <span class="registration" aria-hidden="true">+</span>
           <span class="registration" aria-hidden="true">+</span>
         </div>
         <figcaption>
-          <span data-art-name>afterimage / ascii study</span>
           <div class="art-controls">
             <div class="art-switch" role="group" aria-label="ascii artwork" hidden>
               <button type="button" data-study="eye" aria-pressed="true">eye</button>
@@ -91,96 +109,105 @@
         </figcaption>
       </figure>
 
-      <div class="hero-foot">
+      <div class="hero-foot file-bar">
+        <span class="preview-label">preview edition</span>
         <div class="pack-switch" role="group" aria-label="preview pack">
           <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
           <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
         </div>
-        <a href="#gallery">explore the icons <span aria-hidden="true">↓</span></a>
+        <a href="#gallery">open index</a>
       </div>
     </section>
 
-    <section id="gallery" class="gallery frame" aria-labelledby="gallery-title" tabindex="-1">
-      <div class="gallery-heading" data-reveal>
-        <h2 id="gallery-title">icon index<span>.</span></h2>
-        <p>same shapes. two sides.</p>
-      </div>
-      <div class="gallery-controls">
-        <label class="search">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
-          <span class="sr-only">search icons by app or package name</span>
-          <input id="icon-search" type="search" placeholder="app or package" maxlength="120" autocomplete="off" spellcheck="false" disabled>
-        </label>
-        <div class="pack-switch" role="group" aria-label="gallery pack">
-          <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
-          <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
-        </div>
-      </div>
-      <figure class="specimen-study" aria-label="icon preview" data-reveal>
-        <div class="specimen-output">
-          <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph"></span></div>
-          <div class="specimen-caption">
-            <span class="technical">preview</span>
-            <strong id="specimen-name" aria-live="polite">reddit</strong>
+    <section id="gallery" class="gallery frame panel" aria-labelledby="gallery-title" tabindex="-1">
+      <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> catalog / icons</span><span>glyphs / .webp</span></div>
+      <div class="panel-body">
+        <div class="gallery-toolbar">
+          <div class="gallery-heading" data-reveal>
+            <h2 id="gallery-title">icon index<span>.</span></h2>
+          </div>
+          <div class="gallery-controls">
+            <label class="search">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+              <span class="sr-only">search icons by app or package name</span>
+              <input id="icon-search" type="search" placeholder="app or package" maxlength="120" autocomplete="off" spellcheck="false" disabled>
+            </label>
+            <div class="pack-switch" role="group" aria-label="gallery pack">
+              <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+              <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
+            </div>
           </div>
         </div>
-        <div class="specimens" role="group" aria-label="featured icons">
-          <button class="tile specimen" type="button" aria-label="reddit" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          <button class="tile specimen" type="button" aria-label="gmail" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          <button class="tile specimen" type="button" aria-label="spotify" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          <button class="tile specimen" type="button" aria-label="discord" aria-pressed="false" style="--glyph: url('assets/icons/41bade45ee0e.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          <button class="tile specimen" type="button" aria-label="chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
-          <button class="tile specimen" type="button" aria-label="vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
-        </div>
-      </figure>
-      <div class="gallery-meta">
-        <p id="gallery-message" class="technical gallery-message" role="status"></p>
-        <button id="copy-gallery" class="copy-control" type="button" aria-controls="gallery-link" hidden>copy search link <span class="copy-mark" aria-hidden="true">✓</span></button>
-      </div>
-      <input id="gallery-link" class="clipboard-fallback" type="text" aria-label="gallery link to copy" readonly hidden>
-      <span class="sr-only" id="gallery-copy-status" aria-live="polite"></span>
-      <ul id="icon-grid" class="icon-grid" aria-label="app icons"></ul>
-      <button id="more-icons" class="more" type="button" hidden>load more</button>
-      <details id="icon-request" class="icon-request" tabindex="-1" hidden>
-        <summary>request an icon <span aria-hidden="true"></span></summary>
-        <form id="icon-request-form" action="https://github.com/Houars/kuro-shiro/issues/new" method="get" target="_blank" rel="noopener">
-          <input type="hidden" name="template" value="missing-icon.md">
-          <input type="hidden" name="title">
-          <input type="hidden" name="body">
-          <label for="request-name">app name</label>
-          <input id="request-name" type="text" maxlength="120" required>
-          <label for="request-reference">store link or package name <span>(optional)</span></label>
-          <input id="request-reference" type="text" maxlength="300" spellcheck="false">
-          <div class="request-submit">
-            <button type="submit">open github request <span aria-hidden="true">↗</span></button>
-            <span class="technical">sign in to submit on github</span>
+        <figure class="specimen-study" aria-label="icon preview" data-reveal>
+          <div class="specimen-output">
+            <div class="tile featured" aria-hidden="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph"></span></div>
+            <div class="specimen-caption">
+              <span class="technical">preview</span>
+              <strong id="specimen-name" aria-live="polite">reddit</strong>
+              <span id="specimen-package" class="technical">com.reddit.frontpage</span>
+            </div>
           </div>
-        </form>
-      </details>
-      <noscript><p>enable javascript to browse the full gallery.</p></noscript>
-    </section>
-
-    <section id="install" class="afterword frame" data-reveal aria-label="installation and links" tabindex="-1">
-      <div>
-        <details>
-          <summary>how to install <span aria-hidden="true"></span></summary>
-          <ol>
-            <li>download and open either apk. allow installs from that app if android asks.</li>
-            <li>open good lock → theme park → icon → create new → icon → iconpack.</li>
-            <li>pick kuro or shiro under third party icon packs. save and apply.</li>
-          </ol>
+          <div class="specimens" role="group" aria-label="featured icons">
+            <button class="tile specimen" type="button" aria-label="reddit" data-package="com.reddit.frontpage" aria-pressed="true" style="--glyph: url('assets/icons/f66ef52c2021.webp')"><span class="glyph" aria-hidden="true"></span></button>
+            <button class="tile specimen" type="button" aria-label="gmail" data-package="com.google.android.gm" aria-pressed="false" style="--glyph: url('assets/icons/a2f1115ae1c3.webp')"><span class="glyph" aria-hidden="true"></span></button>
+            <button class="tile specimen" type="button" aria-label="spotify" data-package="com.spotify.music" aria-pressed="false" style="--glyph: url('assets/icons/be0ca2873621.webp')"><span class="glyph" aria-hidden="true"></span></button>
+            <button class="tile specimen" type="button" aria-label="discord" data-package="com.discord" aria-pressed="false" style="--glyph: url('assets/icons/41bade45ee0e.webp')"><span class="glyph" aria-hidden="true"></span></button>
+            <button class="tile specimen" type="button" aria-label="chrome" data-package="com.android.chrome" aria-pressed="false" style="--glyph: url('assets/icons/3966e13ad3d5.webp')"><span class="glyph" aria-hidden="true"></span></button>
+            <button class="tile specimen" type="button" aria-label="vlc" data-package="org.videolan.vlc" aria-pressed="false" style="--glyph: url('assets/icons/fb623bed1c29.webp')"><span class="glyph" aria-hidden="true"></span></button>
+          </div>
+        </figure>
+        <div class="gallery-meta">
+          <p id="gallery-message" class="technical gallery-message" role="status"></p>
+          <button id="copy-gallery" class="copy-control" type="button" aria-controls="gallery-link" hidden>copy search link <span class="copy-mark" aria-hidden="true">✓</span></button>
+        </div>
+        <input id="gallery-link" class="clipboard-fallback" type="text" aria-label="gallery link to copy" readonly hidden>
+        <span class="sr-only" id="gallery-copy-status" aria-live="polite"></span>
+        <ul id="icon-grid" class="icon-grid" aria-label="app icons"></ul>
+        <button id="more-icons" class="more" type="button" hidden>load more</button>
+        <details id="icon-request" class="icon-request" tabindex="-1" hidden>
+          <summary>request an icon <span aria-hidden="true"></span></summary>
+          <form id="icon-request-form" action="https://github.com/Houars/kuro-shiro/issues/new" method="get" target="_blank" rel="noopener">
+            <input type="hidden" name="template" value="missing-icon.md">
+            <input type="hidden" name="title">
+            <input type="hidden" name="body">
+            <label for="request-name">app name</label>
+            <input id="request-name" type="text" maxlength="120" required>
+            <label for="request-reference">store link or package name <span>(optional)</span></label>
+            <input id="request-reference" type="text" maxlength="300" spellcheck="false">
+            <div class="request-submit">
+              <button type="submit">open github request <span aria-hidden="true">↗</span></button>
+              <span class="technical">sign in to submit on github</span>
+            </div>
+          </form>
         </details>
-        <div class="project-links">
-          <a id="request-link" href="https://github.com/Houars/kuro-shiro/issues/new?template=missing-icon.md">request an icon</a>
-          <a href="credits.html">artwork credits</a>
-          <a href="https://github.com/Houars/kuro-shiro">source on github</a>
-        </div>
+        <noscript><p>enable javascript to browse the full gallery.</p></noscript>
       </div>
-      <div class="creator">
-        <a href="https://github.com/Houars">
-          <img width="64" height="64" loading="lazy" decoding="async" src="assets/houars.webp" alt="">
-          <span><small class="technical">made by</small>houars</span>
-        </a>
+    </section>
+
+    <section id="install" class="afterword frame panel" data-reveal aria-label="installation and links" tabindex="-1">
+      <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> docs / install</span><span>theme park</span></div>
+      <div class="panel-body afterword-body">
+        <div>
+          <details>
+            <summary>how to install <span aria-hidden="true"></span></summary>
+            <ol>
+              <li>download and open either apk. allow installs from that app if android asks.</li>
+              <li>open good lock → theme park → icon → create new → icon → iconpack.</li>
+              <li>pick kuro or shiro under third party icon packs. save and apply.</li>
+            </ol>
+          </details>
+          <div class="project-links">
+            <a id="request-link" href="https://github.com/Houars/kuro-shiro/issues/new?template=missing-icon.md">request an icon</a>
+            <a href="credits.html">artwork credits</a>
+            <a href="https://github.com/Houars/kuro-shiro">source on github</a>
+          </div>
+        </div>
+        <div class="creator">
+          <a href="https://github.com/Houars">
+            <img width="64" height="64" loading="lazy" decoding="async" src="assets/houars.webp" alt="">
+            <span><small class="technical">made by</small>houars</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>

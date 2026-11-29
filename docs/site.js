@@ -40,9 +40,15 @@ function setUpSectionNavigation() {
     frame = 0;
   }
 
-  for (const event of ["wheel", "pointerdown", "touchstart", "popstate", "hashchange"]) {
+  for (const event of ["wheel", "pointerdown", "touchstart", "hashchange"]) {
     window.addEventListener(event, stop, { passive: true });
   }
+  window.addEventListener("popstate", ({ state }) => {
+    stop();
+    if (Number.isFinite(state?.sectionScroll)) {
+      requestAnimationFrame(() => window.scrollTo({ top: state.sectionScroll, behavior: "instant" }));
+    }
+  });
   window.addEventListener("keydown", event => {
     if (scrollKeys.has(event.key)) stop();
   });
@@ -62,12 +68,14 @@ function setUpSectionNavigation() {
 
       event.preventDefault();
       stop();
-      if (location.hash !== hash) history.pushState(null, "", hash);
-
       const start = scrollY;
       const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
       const limit = document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight;
       const end = Math.max(0, Math.min(limit, start + target.getBoundingClientRect().top - margin));
+      if (location.hash !== hash) {
+        history.replaceState({ ...history.state, sectionScroll: start }, "");
+        history.pushState({ sectionScroll: end }, "", hash);
+      }
       const distance = end - start;
       target.focus({ preventScroll: true });
       if (Math.abs(distance) < 1) return;
@@ -87,14 +95,10 @@ function setUpSectionNavigation() {
 }
 
 const packButtons = [...document.querySelectorAll("[data-select-pack]")];
-const themeColor = document.querySelector('meta[name="theme-color"]');
 let targetPack = urlParams.get("pack") === "shiro" ? "shiro" : "kuro";
-let themeTransition;
 
 function applyPack(pack) {
   document.body.dataset.pack = pack;
-  document.documentElement.style.colorScheme = pack === "kuro" ? "dark" : "light";
-  themeColor.content = pack === "kuro" ? "#000000" : "#ffffff";
   for (const option of packButtons) {
     option.setAttribute("aria-pressed", String(option.dataset.selectPack === pack));
   }
@@ -107,12 +111,7 @@ for (const button of packButtons) {
     const pack = button.dataset.selectPack;
     if (pack === targetPack) return;
     targetPack = pack;
-    themeTransition?.skipTransition();
-    if (!motion.matches && document.startViewTransition) {
-      themeTransition = document.startViewTransition(() => applyPack(targetPack));
-    } else {
-      applyPack(pack);
-    }
+    applyPack(pack);
   });
 }
 
@@ -149,16 +148,19 @@ const specimens = [...document.querySelectorAll(".specimen")];
 const preview = document.querySelector(".specimen-study");
 const suggestions = preview.querySelector(".specimens");
 const specimenName = document.querySelector("#specimen-name");
+const specimenPackage = document.querySelector("#specimen-package");
 const featured = preview.querySelector(".featured");
 let selectedSpecimen = specimens[0];
 
-function showPreview(name, mask) {
+function showPreview(name, packageName, mask) {
   featured.style.setProperty("--glyph", mask);
   if (specimenName.textContent !== name) specimenName.textContent = name;
+  specimenPackage.textContent = packageName;
 }
 
 function showSelectedSpecimen() {
-  showPreview(selectedSpecimen.getAttribute("aria-label"), selectedSpecimen.style.getPropertyValue("--glyph"));
+  showPreview(selectedSpecimen.getAttribute("aria-label"), selectedSpecimen.dataset.package,
+    selectedSpecimen.style.getPropertyValue("--glyph"));
 }
 
 for (const specimen of specimens) {
@@ -196,12 +198,27 @@ document.querySelector("#fish-swim").addEventListener("click", () => {
 
 
 const search = document.querySelector("#icon-search");
+const jumpSearch = document.querySelector("#jump-search");
 const message = document.querySelector("#gallery-message");
 const grid = document.querySelector("#icon-grid");
 const more = document.querySelector("#more-icons");
 const pageSize = 36;
 
 search.value = (urlParams.get("q") || "").slice(0, search.maxLength);
+
+function focusSearch() {
+  search.focus({ preventScroll: true });
+  search.scrollIntoView({ block: "center", behavior: motion.matches ? "instant" : "smooth" });
+}
+
+jumpSearch.addEventListener("click", focusSearch);
+window.addEventListener("keydown", event => {
+  if (event.key !== "/" || search.disabled || event.defaultPrevented || event.repeat ||
+      event.ctrlKey || event.altKey || event.metaKey ||
+      event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  event.preventDefault();
+  focusSearch();
+});
 
 setUpCopy(document.querySelector("#copy-gallery"), document.querySelector("#gallery-copy-status"), () => {
   const link = new URL(location.pathname, location.origin);
@@ -287,6 +304,7 @@ async function startGallery() {
     const catalog = await response.json();
     const apps = catalog.map(([label, packageName, icon]) => ({
       label,
+      packageName,
       icon,
       search: normalize(label + " " + packageName)
     }));
@@ -346,7 +364,7 @@ async function startGallery() {
       preview.hidden = results.length === 0;
       suggestions.hidden = terms.length > 0;
       if (!terms.length) showSelectedSpecimen();
-      else if (results[0]) showPreview(results[0].label, iconMask(results[0].icon));
+      else if (results[0]) showPreview(results[0].label, results[0].packageName, iconMask(results[0].icon));
       else suggestApp(query);
 
       shown = 0;
@@ -365,6 +383,7 @@ async function startGallery() {
     });
     more.addEventListener("click", () => addPage(true));
     search.disabled = false;
+    jumpSearch.hidden = false;
     filter();
 
     // Settle deep links after the gallery has taken its final initial height.
