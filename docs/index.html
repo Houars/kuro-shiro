@@ -11,9 +11,9 @@
   <link rel="canonical" href="https://houars.github.io/kuro-shiro/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <script src="compatibility.js?v=15" defer></script>
-  <script src="site.js?v=15" defer></script>
+  <script src="site.js?v=16" defer></script>
   <script src="art.js?v=15" defer></script>
   <title>kuro + shiro</title>
 </head>
@@ -211,11 +211,25 @@
       <div class="file-bar"><span><b class="file-mark" aria-hidden="true">//</b> one ui / on device</span><span>galaxy s24 ultra</span></div>
       <div class="panel-body">
         <h2 id="showcase-title">home screen.</h2>
-        <div class="showcase-grid">
-          <figure><img src="assets/showcase/kuro.webp" width="500" height="630" loading="lazy" decoding="async" alt="Kuro icons applied on the Galaxy S24 Ultra home screen"><figcaption>kuro</figcaption></figure>
-          <figure><img src="assets/showcase/shiro.webp" width="500" height="630" loading="lazy" decoding="async" alt="Shiro icons applied on the Galaxy S24 Ultra home screen"><figcaption>shiro</figcaption></figure>
-          <figure><img src="assets/showcase/kuro-noisy.webp" width="500" height="630" loading="lazy" decoding="async" alt="Kuro Noisy icons applied on the Galaxy S24 Ultra home screen"><figcaption>kuro (noisy)</figcaption></figure>
-          <figure><img src="assets/showcase/shiro-noisy.webp" width="500" height="630" loading="lazy" decoding="async" alt="Shiro Noisy icons applied on the Galaxy S24 Ultra home screen"><figcaption>shiro (noisy)</figcaption></figure>
+        <div class="pack-switch showcase-switch" role="group" aria-label="home-screen preview edition">
+          <button data-select-pack="kuro" aria-pressed="true" type="button">kuro</button>
+          <button data-select-pack="shiro" aria-pressed="false" type="button">shiro</button>
+          <button data-select-pack="kuro-noisy" aria-pressed="false" type="button">kuro noisy</button>
+          <button data-select-pack="shiro-noisy" aria-pressed="false" type="button">shiro noisy</button>
+        </div>
+        <div class="showcase-frames">
+          <figure data-showcase-pack="kuro">
+            <img src="assets/showcase/kuro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro icons applied on the Galaxy S24 Ultra home screen">
+          </figure>
+          <figure data-showcase-pack="shiro" hidden>
+            <img src="assets/showcase/shiro.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro icons applied on the Galaxy S24 Ultra home screen">
+          </figure>
+          <figure data-showcase-pack="kuro-noisy" hidden>
+            <img src="assets/showcase/kuro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Kuro Noisy icons applied on the Galaxy S24 Ultra home screen">
+          </figure>
+          <figure data-showcase-pack="shiro-noisy" hidden>
+            <img src="assets/showcase/shiro-noisy.webp?v=16" width="900" height="1950" loading="lazy" decoding="async" alt="Shiro Noisy icons applied on the Galaxy S24 Ultra home screen">
+          </figure>
         </div>
         <div class="wallpapers">
           <h3>ascii eye wallpapers</h3>

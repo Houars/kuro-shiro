@@ -137,6 +137,7 @@ function setUpSectionNavigation() {
 }
 
 const packButtons = [...document.querySelectorAll("[data-select-pack]")];
+const showcaseFrames = document.querySelectorAll("[data-showcase-pack]");
 const editions = new Set(packButtons.map(button => button.dataset.selectPack));
 const requestedPack = urlParams.get("pack");
 let targetPack = editions.has(requestedPack) ? requestedPack : "kuro";
@@ -145,6 +146,9 @@ function applyPack(pack) {
   document.body.dataset.pack = pack;
   for (const option of packButtons) {
     option.setAttribute("aria-pressed", String(option.dataset.selectPack === pack));
+  }
+  for (const frame of showcaseFrames) {
+    frame.hidden = frame.dataset.showcasePack !== pack;
   }
 }
 
